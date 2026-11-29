@@ -297,7 +297,7 @@
       <div class="bl-terms" role="tablist">${terms.map(t => `<button type="button" class="${t === st.term ? 'on' : ''}" onclick="BILLING.term(${t})">${TERM_FA[t]}${best(t) >= 1 ? `<small>−${pct(best(t))}</small>` : ''}</button>`).join('')}</div>
       <div class="bl-plans">${cat.map(planBtn).join('')}</div>
       ${cmp}
-      <div class="bl-note">پرداخت با تتر (USDT) روی شبکه‌ی BEP20 — تأیید خودکار، بدون کارت بانکی.<br>ژورنال‌های خارجیِ مشابه معمولاً ماهی ۳۰ دلار به بالا هستند.</div>
+      <div class="bl-note">پرداخت با تتر (USDT) یا USDC روی شبکه‌ی BEP20 — تأیید خودکار، بدون کارت بانکی.<br>ژورنال‌های خارجیِ مشابه معمولاً ماهی ۳۰ دلار به بالا هستند.</div>
       <div class="bl-cta"><button class="btn btn-primary" ${price ? '' : 'disabled'} onclick="BILLING.checkout()">${price ? `پرداخت ${usdt(price)} — ${esc(sel.name)}، ${TERM_FA[st.term]}` : 'یک پلن و مدت انتخاب کن'}</button></div>`);
   }
   // قیمتِ متحرک هنگام عوض‌شدن دوره (همان حس NumberFlowِ 21st.dev)
@@ -347,13 +347,13 @@
       <div class="bl-status">پلن <b>${esc(plan?.name || inv.planId)}</b>، ${TERM_FA[inv.term] || faNum(inv.term) + ' ماه'}</div>
       <div class="bl-box">
         <div class="bl-lbl">مبلغ دقیقی که باید به ولت برسد</div>
-        <div class="bl-amtrow"><b>${n2(inv.amount)} <small style="font-size:13px;color:var(--muted)">USDT</small></b><button class="bl-copy" onclick="BILLING.copy('${inv.amount}','مبلغ کپی شد')">کپی مبلغ</button></div>
+        <div class="bl-amtrow"><b>${n2(inv.amount)} <small style="font-size:13px;color:var(--muted)">USDT یا USDC</small></b><button class="bl-copy" onclick="BILLING.copy('${inv.amount}','مبلغ کپی شد')">کپی مبلغ</button></div>
         <div class="bl-hint">سه رقمِ بعد از ممیز (<bdi dir="ltr">${n2(inv.amount)}</bdi>) واریزت را از بقیه جدا می‌کند و تأیید را خودکار می‌کند. اگر صرافی کارمزد را از مبلغ کم می‌کند، کارمزد را اضافه کن تا <b>مبلغِ دریافتی</b> همین باشد.</div>
       </div>
-      <div class="bl-net"><b>BEP20 — BNB Smart Chain</b><span>⚠️ فقط همین شبکه — واریز روی شبکه‌ی دیگر برنمی‌گردد</span></div>
+      <div class="bl-net"><b>BEP20 — BNB Smart Chain</b><span>⚠️ فقط همین شبکه، با تتر (USDT) یا USDC — واریز روی شبکه‌ی دیگر یا با توکنِ دیگر برنمی‌گردد</span></div>
       <div class="ab-meta" style="margin:-2px 0 10px"><b>پرداخت قطعی است و برگشت داده نمی‌شود</b> — <a href="/terms#refund" target="_blank" style="color:var(--gold-light)">شرایط پرداخت</a>.</div>
       <div class="bl-box">
-        <div class="bl-lbl">آدرس ولت (تتر USDT)</div>
+        <div class="bl-lbl">آدرس ولت (USDT یا USDC)</div>
         <div class="bl-addr"><div class="bl-qr" id="bl-qr"></div><div><code>${esc(inv.address)}</code><button class="bl-copy" onclick="BILLING.copy('${esc(inv.address)}','آدرس کپی شد')">کپی آدرس</button></div></div>
       </div>
       <div class="bl-live" id="bl-live">${review ? '🔎 واریزت رسیده و برای تأیید نهایی به مدیر فرستاده شد.' : '<span class="bl-dot"></span><span>در انتظار واریز… هر دقیقه خودکار بررسی می‌شود</span><span class="t" id="bl-left"></span>'}</div>
@@ -363,9 +363,9 @@
         <div class="bl-msg" id="bl-txmsg"></div>
       </details>
       <div class="bl-box"><div class="bl-lbl">راهنما</div><ol class="bl-steps">
-        <li>در صرافی (مثلاً نوبیتکس، بایننس یا والت شخصی) «برداشت تتر» را بزن.</li>
+        <li>در صرافی (مثلاً نوبیتکس، بایننس یا والت شخصی) «برداشتِ» تتر (USDT) یا USDC را بزن — هر کدام، همین مبلغ.</li>
         <li>شبکه را <b>BEP20 (BSC)</b> انتخاب کن و آدرس بالا را بچسبان.</li>
-        <li>مبلغ را طوری بزن که دقیقاً <bdi dir="ltr">${n2(inv.amount)} USDT</bdi> برسد.</li>
+        <li>مبلغ را طوری بزن که دقیقاً <bdi dir="ltr">${n2(inv.amount)}</bdi> (USDT یا USDC) برسد.</li>
         <li>همین صفحه را باز بگذار؛ معمولاً یکی دو دقیقه بعد از رسیدن، اشتراک خودکار فعال می‌شود.</li></ol></div>
       <div class="bl-note">اگر زمان صورت‌حساب هم تمام شود، واریزِ این مبلغ تا ۴۸ ساعت خودکار شناخته می‌شود.</div>`);
     qrSvg(inv.address).then(svg => { const q = document.getElementById('bl-qr'); if (q) { if (svg) q.innerHTML = svg; else q.style.display = 'none'; } });
@@ -399,7 +399,7 @@
       confirming: 'تراکنش هنوز تأیید کافی ندارد؛ نیم دقیقه‌ی دیگر دوباره «بررسی» را بزن.',
       not_found: 'این هش روی شبکه‌ی BSC پیدا نشد. شبکه‌ی برداشت BEP20 بوده؟ اگر همین حالا فرستادی، کمی صبر کن.',
       failed_tx: 'این تراکنش روی شبکه ناموفق بوده است.',
-      not_to_wallet: 'این تراکنش تتر به آدرس ولتِ ما نفرستاده. آدرس مقصد را چک کن.',
+      not_to_wallet: 'این تراکنش USDT یا USDC به آدرس ولتِ ما نفرستاده. آدرس مقصد و توکن را چک کن.',
       already_used: 'این تراکنش قبلاً برای صورت‌حساب دیگری استفاده شده است.',
       review: 'واریز رسید ولی مبلغ یا زمانش با این صورت‌حساب نمی‌خواند؛ برای مدیر فرستاده شد تا دستی بررسی کند.',
       chain_unreachable: 'اتصال به شبکه برقرار نشد؛ کمی بعد دوباره امتحان کن.'
@@ -649,7 +649,7 @@
   }
   function abPlans() {
     const plans = st.admin.config.plans;
-    return `<div class="ab-meta" style="margin-bottom:10px">قیمت‌ها به تتر (USDT). خانه‌ی خالی یعنی آن مدت برای آن پلن فروخته نمی‌شود. «هشدار» = حداکثر تعداد هشدار قیمت؛ صفر یعنی بدون هشدار.</div>
+    return `<div class="ab-meta" style="margin-bottom:10px">قیمت‌ها به دلار (تتر USDT؛ USDC روی BEP20 هم با همان مبلغ پذیرفته می‌شود). خانه‌ی خالی یعنی آن مدت برای آن پلن فروخته نمی‌شود. «هشدار» = حداکثر تعداد هشدار قیمت؛ صفر یعنی بدون هشدار.</div>
       ${plans.map((p, i) => `<div class="ab-plan" data-i="${i}">
         <div class="fgrid"><div class="fg"><div class="fl">نام پلن</div><input class="fi" data-k="name" value="${esc(p.name)}" maxlength="40"></div>
           <div class="fg"><div class="fl">شناسه</div><input class="fi" data-k="id" value="${esc(p.id)}" dir="ltr" maxlength="20"></div></div>
