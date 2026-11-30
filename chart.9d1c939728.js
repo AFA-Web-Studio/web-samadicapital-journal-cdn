@@ -88,6 +88,8 @@
    v26.63 (حسام، با ویس: «در TradingView کانال را پویا می‌کشیدی و شکل را پیش از ثبتِ نقطه‌ها می‌دیدی؛ این‌جا باید سه نقطه را کور
    بزنی»): روی گوشی، وقتی ابزارِ رسم فعال است، کشیدنِ انگشت نقطه‌ی بعدی را جابه‌جا می‌کند و کلِ شکل زنده همراهش می‌آید؛ رها کردن =
    ثبت. کشیدنِ اول از نقطه‌ی اول تا دوم یک‌جا (مثلِ TradingView موبایل)؛ ضربه‌ی تنها مثلِ قبل همان‌جا نقطه می‌گذارد (touchDraw).
+   v26.64 (بابک: «بازارِ ایران زیرِ ۴ ساعته فقط چند کندلِ آخر را نشان می‌دهد»): TGJU تیکِ روزهای گذشته را نمی‌دهد ⇒ سرور خودش هر ۱۵ دقیقه
+   ثبت می‌کند و درون‌روزی = روزهای ثبت‌شده + امروز. پایینِ نمودار: «درون‌روزی از <تاریخ>» (irSince) یا «از امروز ثبت می‌شود» (todayOnly).
    نقطه‌ی بیرون از کندل‌ها (آینده/پیش از تاریخچه): patchTimeScale زمان را با طولِ تایم‌فریم امتداد می‌دهد.
    از index.html برمی‌دارد: apiFetch, esc, SESSION, L, showToast, uiConfirm, closeSheet, coinLogo, jsArg. */
 (function () {
@@ -1424,7 +1426,7 @@
     if (!r) return { ok: false, err: 'offline' };
     const d = await r.json().catch(() => ({}));
     if (!r.ok) return { ok: false, err: d.error || 'http_' + r.status, status: r.status };
-    return { ok: true, list: (d.candles || []).map(toK), more: !!d.more, prec: isNum(d.prec) ? d.prec : null, via: typeof d.via === 'string' ? d.via : null, todayOnly: !!d.todayOnly };
+    return { ok: true, list: (d.candles || []).map(toK), more: !!d.more, prec: isNum(d.prec) ? d.prec : null, via: typeof d.via === 'string' ? d.via : null, todayOnly: !!d.todayOnly, irSince: isNum(d.irSince) ? d.irSince : null };
   }
   async function loadSeries() {
     const gen = ++S.gen;
@@ -1442,7 +1444,7 @@
     if (S.store) { const rk = recentKey(); S.store[rk] = [S.coin, ...(S.store[rk] || []).filter(x => x !== S.coin)].slice(0, 10); }
     const last = S.data[S.data.length - 1];
     if (isG() && !S.symMeta?.[S.src]) { const src = S.src; symbolsOf(src).then(() => { if (S.src === src) { paintHead(); paintWL(); } }); }
-    S.via = res.via; S.todayOnly = res.todayOnly;   // v26.61: بازارِ ایران — منبعِ واقعی و «درون‌روزی فقط امروز»
+    S.via = res.via; S.todayOnly = res.todayOnly; S.irSince = res.irSince;   // v26.61/64: بازارِ ایران — منبعِ واقعی، «فقط امروز» یا «از کِی ثبت شده»
     S.prec = isNum(res.prec) ? res.prec : null;   // بازارهای جهانی: رقمِ اعشارِ خودِ بازار (EURUSD پنج رقم، ین سه رقم)
     S.chart.setPriceVolumePrecision(isNum(S.prec) ? S.prec : precisionOf(last?.close), 2);
     for (const [n, pane] of Object.entries(S.panes)) if (['MACD', 'ATR'].includes(baseOf(n))) { const p = specPrec(baseOf(n)); try { S.chart.overrideIndicator({ name: n, precision: p }, pane); } catch (_) {} }
@@ -1856,6 +1858,7 @@
   const catName = k => { if (S.src === 'ir' && k === 'fx') return tr('ارز', 'Currency'); const g = GCATS.find(x => x[0] === k); return g ? tr(g[1], g[2]) : ''; };
   const recentKey = () => ({ x: 'rx', r: 'rr' })[kindOf()] || 'recent';
   const gName = c => { const m = gMeta(c); return m ? tr(m[2], m[1]) : ''; };
+  const irDate = t => { try { return new Intl.DateTimeFormat(EN() ? 'en-GB' : 'fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Tehran' }).format(new Date(t)); } catch (_) { return ''; } };
   const quoteOf = () => S.src === 'ir' ? tr(' تومان', ' IRT') : isG() ? '' : S.src === 'bybit' || S.src === 'mexc' || S.src === 'bingx' ? '/USDT' : '/USD';
   // نشانِ نماد: کریپتو = لوگو؛ بازارهای جهانی = نشانِ دسته (Au، Ag، FX، …)
   const G_BADGE = { GOLD: 'Au', SILVER: 'Ag', COPPER: 'Cu', PLATINUM: 'Pt', PALLADIUM: 'Pd', USOIL: 'WTI', UKOIL: 'BRN', NATGAS: 'NG', HEATOIL: 'HO', GASOLINE: 'RB',
@@ -1932,7 +1935,8 @@
     const IR_VIA = { tgju: 'TGJU', bitpin: tr('بیت‌پین (Bitpin)', 'Bitpin'), tabdeal: tr('تبدیل (Tabdeal)', 'Tabdeal'), nobitex: tr('نوبیتکس (Nobitex)', 'Nobitex') };
     const info = $('ch-srcinfo'); if (info) info.textContent = S.src === 'ir'
       ? tr(`داده: ${IR_VIA[S.via] || 'TGJU'} — قیمت به تومان`, `Data: ${IR_VIA[S.via] || 'TGJU'} — prices in Toman`)
-        + (S.todayOnly ? tr(' · درون‌روزی فقط امروز است؛ تاریخچه با تایم‌فریمِ روزانه', ' · intraday shows today only; use 1D for history') : '')
+        + (S.todayOnly ? tr(' · تاریخچه‌ی درون‌روزی از امروز ثبت می‌شود؛ روزهای قبل با تایم‌فریمِ روزانه', ' · intraday history is recorded from today on; use 1D for earlier days')
+          : S.irSince ? tr(` · درون‌روزی از ${irDate(S.irSince)}؛ پیش از آن با تایم‌فریمِ روزانه`, ` · intraday since ${irDate(S.irSince)}; use 1D before that`) : '')
       : S.src === 'hlx'
       ? tr('داده: Hyperliquid، بازارهای HIP-3 (trade.xyz) — ۲۴ساعته؛ بیرون از ساعتِ بورس قیمت از اوراکل', 'Data: Hyperliquid HIP-3 markets (trade.xyz) — 24/7; oracle-priced outside exchange hours')
       : isG() ? tr('داده: Yahoo Finance (آتی‌ها و شاخص‌ها ممکن است چند دقیقه تأخیر داشته باشند)', 'Data: Yahoo Finance (futures and indices may be delayed)')
