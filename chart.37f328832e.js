@@ -85,6 +85,9 @@
    چنگال دیگر از نقطه‌ی بریده‌شده‌ی خطِ پایه ساخته نمی‌شوند؛ همه یک بازه‌ی مشترک دارند (نوارِ کلِ شکل با قاب، extPar) و پرکردنِ
    بادبزن‌ها گوشه‌ی قاب را هم می‌پوشاند (sectorPts). کشیدنِ نمودار دیگر «کشیدن و رها کردنِ» مرورگر را راه نمی‌اندازد (🚫 و قفل‌شدنِ
    نمودار وقتی جایی از صفحه انتخاب شده بود): ناحیه‌ی نمودار انتخاب‌نشدنی است و dragstart در آن لغو می‌شود.
+   v26.63 (حسام، با ویس: «در TradingView کانال را پویا می‌کشیدی و شکل را پیش از ثبتِ نقطه‌ها می‌دیدی؛ این‌جا باید سه نقطه را کور
+   بزنی»): روی گوشی، وقتی ابزارِ رسم فعال است، کشیدنِ انگشت نقطه‌ی بعدی را جابه‌جا می‌کند و کلِ شکل زنده همراهش می‌آید؛ رها کردن =
+   ثبت. کشیدنِ اول از نقطه‌ی اول تا دوم یک‌جا (مثلِ TradingView موبایل)؛ ضربه‌ی تنها مثلِ قبل همان‌جا نقطه می‌گذارد (touchDraw).
    نقطه‌ی بیرون از کندل‌ها (آینده/پیش از تاریخچه): patchTimeScale زمان را با طولِ تایم‌فریم امتداد می‌دهد.
    از index.html برمی‌دارد: apiFetch, esc, SESSION, L, showToast, uiConfirm, closeSheet, coinLogo, jsArg. */
 (function () {
@@ -1243,7 +1246,7 @@
     if (ce && typeof ce.touchMoveEvent === 'function' && typeof ce.touchStartEvent === 'function' && !ce.__scTouchPan) {
       const tsE = ce.touchStartEvent.bind(ce), tmE = ce.touchMoveEvent.bind(ce); ce.__scTouchPan = true;
       ce.touchStartEvent = e => {
-        ce.__scRange = null; ce.__scY = null; ce.__scAx = null;
+        ce.__scRange = null; ce.__scY = null; ce.__scAx = null; ce.__scPinched = false;
         try {   // v26.49: انگشت روی محورِ قیمت/زمان ⇒ مقیاس (کتابخانه این را فقط برای موس داشت)
           const f = ce._findWidgetByEvent(e), w = f.widget, pane = f.pane, n = w?.getName?.();
           if (n === 'yAxis' && pane) { const ax = pane.getAxisComponent(), r = ax?.getRange?.(); if (r && isNum(r.range) && ax.getScrollZoomEnabled()) ce.__scAx = { n, pane, r: { ...r }, y: e.y }; }
@@ -1289,6 +1292,7 @@
     if (ce && typeof ce.pinchEvent === 'function' && !ce.__scPinch) {
       const pe = ce.pinchEvent.bind(ce); ce.__scPinch = true;
       ce.pinchEvent = (pt, scale) => {
+        ce.__scPinched = true;
         const P = S.pinch;
         if (P?.vert && isNum(scale) && scale > 0) {
           try {
@@ -1310,6 +1314,13 @@
         }
         return pe(pt, scale);
       };
+    }
+    // v26.63: کتابخانه بلند شدنِ انگشت‌ها بعد از زومِ دوانگشتی را «ضربه» می‌شمارد (در حالتِ زوم، ضربه هیچ‌وقت لغو نمی‌شود) ⇒ وسطِ رسم
+    // یک نقطه‌ی ناخواسته ثبت می‌شد و بیرون از رسم شکلی انتخاب/رها می‌شد. ضربه‌ای که پایانِ همان لمسِ دوانگشتی است، نادیده.
+    if (ce && typeof ce.tapEvent === 'function' && !ce.__scTap) {
+      const tp = ce.tapEvent.bind(ce); ce.__scTap = true;
+      ce.tapEvent = e => { if (ce.__scPinched) { ce.__scPinched = false; return true; } return tp(e); };
+      if (typeof ce.pinchStartEvent === 'function') { const ps = ce.pinchStartEvent.bind(ce); ce.pinchStartEvent = (...a) => { ce.__scPinched = true; return ps(...a); }; }
     }
     if (patched) return;
     const ts = chart.getChartStore?.()?.getTimeScaleStore?.();
@@ -1876,7 +1887,7 @@
         : `${nm(def)}: ${ptName(def, i, n === 2)}` + (n > 1 ? tr(` (${fa(i + 1)} از ${fa(n)})`, ` (${i + 1} of ${n})`) : '');
       if (def.steps === 1 && def.pts > 1) t += tr(' — بعد هدف و حد ضرر را بکش', ' — then drag the target and stop');
     }
-    put(t + (S.touch || def.multi ? '' : tr(' · Esc یا راست‌کلیک = لغو', ' · Esc or right-click to cancel')), tr('لغوِ رسم', 'Cancel drawing'));
+    put(t + (S.touch ? (def.pad ? '' : tr(' · بکش و رها کن', ' · drag, then lift')) : def.multi ? '' : tr(' · Esc یا راست‌کلیک = لغو', ' · Esc or right-click to cancel')), tr('لغوِ رسم', 'Cancel drawing'));
     if (def.multi && (step || 1) >= 3) {   // دکمه‌ی پایان (برای گوشی که دوبار-ضربه ندارد)
       const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'ch-hintx ch-hintok'; ok.textContent = '✓';
       ok.title = tr('پایانِ رسم', 'Finish drawing'); ok.setAttribute('aria-label', ok.title);
@@ -3339,7 +3350,7 @@
     });
     const cv = $('ch-canvas');
     if ('ResizeObserver' in window) new ResizeObserver(() => S.chart && S.chart.resize()).observe(cv);
-    noNativeDrag(cv);
+    noNativeDrag(cv); touchDraw(cv);
     // v26.54: بازپخش — خطِ قرمز دنبالِ نشانگر؛ کلیک/ضربه (نه کشیدن) روی هر جای نمودار = کندلِ شروع
     let rpDown = null;
     cv.addEventListener('pointermove', e => { if (S.rp?.sel) rpLineAt(e.clientX); });
@@ -3557,6 +3568,61 @@
     if (!el || el.dataset.nodrag) return; el.dataset.nodrag = '1';
     el.addEventListener('dragstart', e => e.preventDefault(), true);
     el.addEventListener('pointerdown', e => { if (e.button !== 0) return; const sel = window.getSelection?.(); if (sel && !sel.isCollapsed && sel.containsNode?.(el, true)) sel.removeAllRanges(); }, true);
+  }
+  // v26.63: رسم با انگشت با پیش‌نمایشِ زنده. KLineChart روی لمس فقط با «ضربه» نقطه می‌گذارد و میانِ ضربه‌ها چیزی نشان نمی‌دهد (کشیدن
+  // = جابه‌جاییِ نمودار). وقتی شکلی در حالِ رسم است، لمسِ تک‌انگشتی این‌جا گرفته می‌شود و همان رویدادهای موسِ دسکتاپ ساخته می‌شود:
+  // حرکت = mousemove (نقطه‌ی در حالِ ثبت و کلِ شکل دنبالِ انگشت، با آهنربا)، رها کردن = کلیک (ثبتِ نقطه). در اولین لمسِ ابزارهای
+  // چندنقطه‌ای نقطه‌ی اول همان‌جا ثبت می‌شود ⇒ کشیدن = خطِ اول یک‌جا. دو انگشت = زوم (به کتابخانه سپرده می‌شود و نقطه‌ای ثبت نمی‌شود).
+  function touchDraw(cv) {
+    if (!cv || cv.dataset.tdraw) return; cv.dataset.tdraw = '1';
+    let g = null;
+    const fire = (type, x, y) => {
+      const t = document.elementFromPoint(x, y), tg = t && cv.contains(t) ? t : cv.querySelector('canvas') || cv;
+      tg.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, composed: true, view: window, clientX: x, clientY: y, screenX: x, screenY: y, button: 0, buttons: type === 'mousedown' ? 1 : 0 }));
+    };
+    // کتابخانه دو کلیکِ کمتر از ۵۰۰ms را «دوکلیک» می‌شمارد و کلیکِ دوم را اصلاً نمی‌فرستد ⇒ دو ضربه‌ی سریع فقط یک نقطه می‌گذاشت.
+    // هر ضربه‌ی رسم یک کلیکِ مستقل است: پیش از هر کلیک شمارنده‌ی کلیکِ کتابخانه صفر می‌شود (دوکلیکِ موس روی دسکتاپ دست نمی‌خورد).
+    const click = (x, y) => { try { S.chart?._chartEvent?._event?._resetClickTimeout?.(); } catch (_) {} fire('mousemove', x, y); fire('mousedown', x, y); fire('mouseup', x, y); };
+    // کتابخانه حرکتِ «بی‌دکمه»ی موس را فقط بعد از mouseenter (روی ظرفِ خودش) گوش می‌دهد و روی لمس هیچ‌وقت نمی‌آید ⇒ اولِ هر لمس mouseenter.
+    // آخرِ هر لمس mouseleave: وگرنه «موسِ ساختگی» روی نمودار می‌ماند و خطِ نشانگر و برچسبش روی محور (نوارِ پوزیشن، شمارشگر) می‌ماند.
+    const hostEl = () => S.chart?._chartEvent?._container || cv.firstElementChild || cv;
+    const hover = (type, x, y) => hostEl().dispatchEvent(new MouseEvent(type, { bubbles: false, view: window, clientX: x, clientY: y }));
+    const ov = () => S.drawingId && S.chart?.getOverlayById(S.drawingId);
+    const active = () => S.touch && !readOnly() && !T[S.tool]?.pad && !S.rp?.sel && !!ov();
+    // فقط لمسی که روی خودِ پنلِ کندل شروع شود؛ محورِ قیمت/زمان و پنل‌های اندیکاتور رفتارِ خودشان را دارند (مقیاس و…)
+    const inMain = (x, y) => { try { const r = cv.getBoundingClientRect(), b = S.chart.getSize('candle_pane', 'main'), lx = x - r.left, ly = y - r.top;
+      return !b || (lx >= b.left && lx <= b.left + b.width && ly >= b.top && ly <= b.top + b.height); } catch (_) { return true; } };
+    cv.addEventListener('touchstart', e => {
+      if (g?.dead) return;
+      if (!active()) { g = null; return; }
+      if (e.touches.length !== 1) { if (g) g.dead = true; return; }   // انگشتِ دوم ⇒ این لمس رسم نیست
+      const t = e.touches[0], x = t.clientX, y = t.clientY, def = T[S.tool] || {}, n = def.steps || def.pts || 1;
+      if (!inMain(x, y)) { g = null; return; }
+      e.preventDefault(); e.stopPropagation();
+      g = { x, y, sx: x, sy: y, moved: false, first: (ov().currentStep || 1) === 1 && n > 1 };
+      hover('mouseenter', x, y);
+      if (g.first) click(x, y);        // ضربه‌ی تنها روی نقطه‌ی اول: فقط همان نقطه (نقطه‌ی بعدی با اولین حرکت ساخته می‌شود)
+      else fire('mousemove', x, y);   // نقطه‌ی در حالِ ثبت می‌پرد زیرِ انگشت
+    }, { capture: true, passive: false });
+    cv.addEventListener('touchmove', e => {
+      if (!g || g.dead) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.touches.length !== 1) { g.dead = true; return; }
+      const t = e.touches[0]; g.x = t.clientX; g.y = t.clientY;
+      if (Math.hypot(g.x - g.sx, g.y - g.sy) > 6) g.moved = true;
+      fire('mousemove', g.x, g.y);
+    }, { capture: true, passive: false });
+    const end = e => {
+      if (!g) return;
+      if (g.dead) { if (!e.touches.length) { hover('mouseleave', g.x, g.y); g = null; } return; }
+      e.preventDefault(); e.stopPropagation();
+      if (e.touches.length) return;
+      const k = g; g = null;
+      if (e.type !== 'touchcancel' && active() && !(k.first && !k.moved)) click(k.x, k.y);
+      hover('mouseleave', k.x, k.y);
+    };
+    cv.addEventListener('touchend', end, { capture: true, passive: false });
+    cv.addEventListener('touchcancel', end, { capture: true, passive: false });
   }
   function cellMake(k, c) {
     const el = document.createElement('div'); el.className = 'ch-cell'; el.dataset.k = k;
