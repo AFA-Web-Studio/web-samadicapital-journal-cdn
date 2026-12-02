@@ -16,7 +16,7 @@
   const usdt = v => `<bdi dir="ltr" class="bl-num">${n2(v)} USDT</bdi>`;
   const pct = v => faNum(Math.round(v)) + '٪';
   const faDate = iso => {
-    if (!iso) return '—';
+    if (!iso) return '-';
     try { return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Tehran' }).format(new Date(iso)); }
     catch (_) { return String(iso).slice(0, 10); }
   };
@@ -233,7 +233,7 @@
     const s = st.me?.subscription;
     if (!st.me) { refresh().then(() => { if (typeof renderPriceAlerts === 'function') renderPriceAlerts(); }); return '<div class="bl-lock"><p>در حال بررسی اشتراک…</p></div>'; }
     if (s?.active && !s.alerts) return `<div class="bl-lock"><div style="font-size:30px">🔔</div><h3>هشدار قیمت در پلن «${esc(s.planName)}» نیست</h3>
-      <p>پلن پایه ${faNum(10)} هشدار و پلن حرفه‌ای ${faNum(30)} هشدار دارد — تلگرام، گوشی و داخل برنامه.</p>
+      <p>پلن پایه ${faNum(10)} هشدار و پلن حرفه‌ای ${faNum(30)} هشدار دارد: تلگرام، گوشی و داخل برنامه.</p>
       <button class="btn btn-primary" onclick="BILLING.openPlans()">مشاهده‌ی پلن‌ها</button></div>`;
     return `<div class="bl-lock"><div style="font-size:30px">🔔</div><h3>اشتراک فعال نیست</h3>
       <p>با فعال‌کردن یک پلن، هشدارهای قیمت روشن می‌شوند.</p><button class="btn btn-primary" onclick="BILLING.openPlans()">انتخاب پلن</button></div>`;
@@ -271,25 +271,25 @@
     const terms = TERMS.filter(t => cat.some(p => p.prices[t]));
     const best = t => Math.max(0, ...cat.map(p => discount(p, t)));
     const status = reason === 'write' ? `<div class="bl-status warn">⛔ <b>برای ثبت ترید تازه اشتراک لازم است.</b> تریدهای قبلی‌ات سر جایش است و دیده می‌شود.</div>`
-      : s.active && s.trial ? `<div class="bl-status ok">🎁 <b>دوره‌ی رایگان</b> — ${faNum(s.daysLeft)} روز مانده (پلن ${esc(s.planName)})</div>`
+      : s.active && s.trial ? `<div class="bl-status ok">🎁 <b>دوره‌ی رایگان</b>: ${faNum(s.daysLeft)} روز مانده (پلن ${esc(s.planName)})</div>`
       : s.active ? `<div class="bl-status ok">💎 <b>پلن ${esc(s.planName)}</b> تا ${faDate(s.endsAt)} فعال است. خرید تازه ${'از انتهای همین دوره'} ادامه پیدا می‌کند؛ تغییر پلن، روزهای باقی‌مانده را به نسبت قیمت نگه می‌دارد.</div>`
       : `<div class="bl-status warn">⛔ <b>اشتراک فعال نیست.</b> تریدهایت محفوظ است؛ برای ثبت ترید تازه یک پلن انتخاب کن.</div>`;
     const planBtn = p => {
       const price = p.prices[st.term], d = discount(p, st.term), m = p.prices[1];
       const per = !price ? 'این مدت برای این پلن نیست'
-        : st.term === 1 ? 'ماهانه — هر وقت خواستی تمدید کن'
+        : st.term === 1 ? 'ماهانه، هر وقت خواستی تمدید کن'
         : `ماهی ${usdt(Math.round(price / st.term * 100) / 100)}${m ? `<s><bdi dir="ltr">${n2(m * st.term)}</bdi></s>` : ''}${d >= 1 ? ` <em>${pct(d)} صرفه‌جویی</em>` : ''}`;
       return `<button type="button" class="bl-plan ${p.id === st.plan ? 'on' : ''}" ${price ? '' : 'disabled'} onclick="BILLING.pick('${p.id}')" aria-pressed="${p.id === st.plan}">
         <div class="bl-ph"><b>${esc(p.name)}</b>${p.audience === 'vip' ? '<span class="bl-badge vip">ویژه‌ی دانشجو</span>' : p.featured ? '<span class="bl-badge">محبوب‌ترین</span>' : ''}<span class="bl-radio"></span></div>
         <div class="bl-tag">${esc(p.tagline || '')}</div>
-        <div class="bl-price"><b data-v="${price || 0}">${price ? n2(price) : '—'}</b><span>USDT</span></div>
+        <div class="bl-price"><b data-v="${price || 0}">${price ? n2(price) : '-'}</b><span>USDT</span></div>
         <div class="bl-per">${per}</div>
         <div class="bl-pf"><span class="${p.alerts ? '' : 'dim'}">${p.alerts ? '🔔 ' + faNum(p.alerts) + ' هشدار' : '🔕 بدون هشدار'}</span><span class="${p.ai ? '' : 'off'}">📊 تحلیلگر خودکار</span>${(p.bullets || []).map(b => `<span>${esc(b)}</span>`).join('')}</div>
       </button>`;
     };
     const sel = cat.find(p => p.id === st.plan);
     const cmp = `<div class="bl-cmpw"><table class="bl-cmp"><thead><tr><th>امکانات</th>${cat.map(p => `<th class="${p.id === st.plan ? 'sel' : ''}">${esc(p.name)}</th>`).join('')}</tr></thead>
-      <tbody>${featureRows(cat).map(([label, fn]) => `<tr><td>${label}</td>${cat.map(p => { const v = fn(p); return `<td class="${p.id === st.plan ? 'sel ' : ''}${v ? 'yes' : 'no'}">${v === true ? '✓' : v || '—'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+      <tbody>${featureRows(cat).map(([label, fn]) => `<tr><td>${label}</td>${cat.map(p => { const v = fn(p); return `<td class="${p.id === st.plan ? 'sel ' : ''}${v ? 'yes' : 'no'}">${v === true ? '✓' : v || '-'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
     const price = sel?.prices[st.term];
     overlay(`
       <div class="bl-top"><h2>اشتراک ژورنال</h2><button class="bl-x" onclick="BILLING.close()" aria-label="بستن">✕</button></div>
@@ -297,8 +297,8 @@
       <div class="bl-terms" role="tablist">${terms.map(t => `<button type="button" class="${t === st.term ? 'on' : ''}" onclick="BILLING.term(${t})">${TERM_FA[t]}${best(t) >= 1 ? `<small>−${pct(best(t))}</small>` : ''}</button>`).join('')}</div>
       <div class="bl-plans">${cat.map(planBtn).join('')}</div>
       ${cmp}
-      <div class="bl-note">پرداخت با تتر (USDT) یا USDC روی شبکه‌ی BEP20 — تأیید خودکار.<br>ژورنال‌های خارجیِ مشابه معمولاً ماهی ۳۰ دلار به بالا هستند.</div>
-      <div class="bl-cta"><button class="btn btn-primary" ${price ? '' : 'disabled'} onclick="BILLING.checkout()">${price ? `پرداخت ${usdt(price)} — ${esc(sel.name)}، ${TERM_FA[st.term]}` : 'یک پلن و مدت انتخاب کن'}</button></div>`);
+      <div class="bl-note">پرداخت با تتر (USDT) یا USDC روی شبکه‌ی BEP20 با تأیید خودکار.<br>ژورنال‌های خارجیِ مشابه معمولاً ماهی ۳۰ دلار به بالا هستند.</div>
+      <div class="bl-cta"><button class="btn btn-primary" ${price ? '' : 'disabled'} onclick="BILLING.checkout()">${price ? `پرداخت ${usdt(price)} برای ${esc(sel.name)}، ${TERM_FA[st.term]}` : 'یک پلن و مدت انتخاب کن'}</button></div>`);
   }
   // قیمتِ متحرک هنگام عوض‌شدن دوره (همان حس NumberFlowِ 21st.dev)
   function animatePrices(before) {
@@ -350,8 +350,8 @@
         <div class="bl-amtrow"><b>${n2(inv.amount)} <small style="font-size:13px;color:var(--muted)">USDT یا USDC</small></b><button class="bl-copy" onclick="BILLING.copy('${inv.amount}','مبلغ کپی شد')">کپی مبلغ</button></div>
         <div class="bl-hint">سه رقمِ بعد از ممیز (<bdi dir="ltr">${n2(inv.amount)}</bdi>) واریزت را از بقیه جدا می‌کند و تأیید را خودکار می‌کند. اگر صرافی کارمزد را از مبلغ کم می‌کند، کارمزد را اضافه کن تا <b>مبلغِ دریافتی</b> همین باشد.</div>
       </div>
-      <div class="bl-net"><b>BEP20 — BNB Smart Chain</b><span>⚠️ فقط همین شبکه، با تتر (USDT) یا USDC — واریز روی شبکه‌ی دیگر یا با توکنِ دیگر برنمی‌گردد</span></div>
-      <div class="ab-meta" style="margin:-2px 0 10px"><b>پرداخت قطعی است و برگشت داده نمی‌شود</b> — <a href="/terms#refund" target="_blank" style="color:var(--gold-light)">شرایط پرداخت</a>.</div>
+      <div class="bl-net"><b>BEP20 (BNB Smart Chain)</b><span>⚠️ فقط همین شبکه، با تتر (USDT) یا USDC؛ واریز روی شبکه‌ی دیگر یا با توکنِ دیگر برنمی‌گردد</span></div>
+      <div class="ab-meta" style="margin:-2px 0 10px"><b>پرداخت قطعی است و برگشت داده نمی‌شود</b>. <a href="/terms#refund" target="_blank" style="color:var(--gold-light)">شرایط پرداخت</a>.</div>
       <div class="bl-box">
         <div class="bl-lbl">آدرس ولت (USDT یا USDC)</div>
         <div class="bl-addr"><div class="bl-qr" id="bl-qr"></div><div><code>${esc(inv.address)}</code><button class="bl-copy" onclick="BILLING.copy('${esc(inv.address)}','آدرس کپی شد')">کپی آدرس</button></div></div>
@@ -363,7 +363,7 @@
         <div class="bl-msg" id="bl-txmsg"></div>
       </details>
       <div class="bl-box"><div class="bl-lbl">راهنما</div><ol class="bl-steps">
-        <li>در صرافی (مثلاً نوبیتکس، بایننس یا والت شخصی) «برداشتِ» تتر (USDT) یا USDC را بزن — هر کدام، همین مبلغ.</li>
+        <li>در صرافی (مثلاً نوبیتکس، بایننس یا والت شخصی) «برداشتِ» تتر (USDT) یا USDC را بزن؛ هر کدام، همین مبلغ.</li>
         <li>شبکه را <b>BEP20 (BSC)</b> انتخاب کن و آدرس بالا را بچسبان.</li>
         <li>مبلغ را طوری بزن که دقیقاً <bdi dir="ltr">${n2(inv.amount)}</bdi> (USDT یا USDC) برسد.</li>
         <li>همین صفحه را باز بگذار؛ معمولاً یکی دو دقیقه بعد از رسیدن، اشتراک خودکار فعال می‌شود.</li></ol></div>
@@ -425,7 +425,7 @@
     try { const s = JSON.parse(localStorage.getItem('sc_src') || 'null'); if (s && Date.now() - s.at < 30 * 864e5) return ok(s.s); } catch (_) {}
     return null;
   }
-  function signupLinkHTML() { return `<div class="su-link" id="su-link">حساب نداری؟ <button type="button" onclick="openSignup()">ثبت‌نام — ${faNum(7)} روز رایگان</button></div>`; }
+  function signupLinkHTML() { return `<div class="su-link" id="su-link">حساب نداری؟ <button type="button" onclick="openSignup()">ثبت‌نام با ${faNum(7)} روز رایگان</button></div>`; }
   function openSignup() {
     const lc = document.querySelector('#login-screen .lc'); if (!lc) return;
     lc.dataset.mode = 'signup';
@@ -442,9 +442,9 @@
         <div class="fg"><div class="fl">تکرار PIN</div><input id="su-pin2" class="fi lg-in" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="••••" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)"></div>
       </div>
       <div id="su-err" class="err-msg" style="display:none"></div>
-      <button class="btn btn-primary lg-go" id="su-go" onclick="BILLING.signupStart()">ادامه — تأیید با تلگرام</button>
+      <button class="btn btn-primary lg-go" id="su-go" onclick="BILLING.signupStart()">ادامه و تأیید با تلگرام</button>
       <div class="ab-meta" style="text-align:center;margin-top:10px">با ثبت‌نام، <a href="/terms" target="_blank" style="color:var(--gold-light)">شرایط استفاده و پرداخت</a> و <a href="/privacy" target="_blank" style="color:var(--gold-light)">حریم خصوصی</a> را می‌پذیری.</div>
-      <div class="su-link"><button type="button" onclick="BILLING.closeSignup()">حساب دارم — ورود</button></div>`;
+      <div class="su-link"><button type="button" onclick="BILLING.closeSignup()">حساب دارم، ورود</button></div>`;
     document.getElementById('su-name').focus();
   }
   function closeSignup() {
@@ -458,7 +458,7 @@
   async function signupStart() {
     const g = id => (document.getElementById(id)?.value || '').trim();
     const err = document.getElementById('su-err');
-    const fail = t => { err.textContent = t; err.style.display = 'block'; const b = document.getElementById('su-go'); if (b) { b.disabled = false; b.textContent = 'ادامه — تأیید با تلگرام'; } };
+    const fail = t => { err.textContent = t; err.style.display = 'block'; const b = document.getElementById('su-go'); if (b) { b.disabled = false; b.textContent = 'ادامه و تأیید با تلگرام'; } };
     err.style.display = 'none';
     const name = g('su-name'), phone = g('su-phone'), pin = g('su-pin'), pin2 = g('su-pin2');
     if (name.length < 2) return fail('⚠️ نامت را بنویس.');
@@ -493,7 +493,7 @@
       <ol class="su-steps">
         <li><i>۱</i><span>دکمه‌ی پایین را بزن تا ربات ژورنال در تلگرام باز شود و <b>Start</b> را بزن.</span></li>
         <li><i>۲</i><span>در ربات، دکمه‌ی <b>«📱 تأیید شماره‌ی من»</b> را بزن.</span></li>
-        <li><i>۳</i><span>همین صفحه خودکار وارد ژورنال می‌شود و دوره‌ی رایگانت شروع می‌شود — دانشجوی VIP آکادمی دوره‌ی طولانی‌تری می‌گیرد.</span></li>
+        <li><i>۳</i><span>همین صفحه خودکار وارد ژورنال می‌شود و دوره‌ی رایگانت شروع می‌شود؛ دانشجوی VIP آکادمی دوره‌ی طولانی‌تری می‌گیرد.</span></li>
       </ol>
       <a class="btn btn-primary lg-go" href="${esc(tgDeep(s.botUrl))}">باز کردن ربات تلگرام</a>
       <div class="su-link">تلگرام باز نشد؟ <a href="${esc(s.botUrl)}" target="_blank" rel="noopener" style="color:var(--gold-light)">این پیوند</a> را بزن یا کد زیر را با گوشی اسکن کن.</div>
@@ -515,7 +515,7 @@
       L.s('sc_offline_ok_' + r.body.uid, r.body.name || true); L.s('sc_acct_' + r.body.uid, r.body.accountType);
       closeSignup();
       startSession({ role: 'student', uid: r.body.uid, name: r.body.name, accountType: r.body.accountType });
-      setTimeout(() => showToast(r.body.trialDays > 0 ? `🎉 خوش آمدی — ${faNum(r.body.trialDays)} روز رایگان فعال شد` : '🎉 خوش آمدی'), 600);
+      setTimeout(() => showToast(r.body.trialDays > 0 ? `🎉 خوش آمدی! ${faNum(r.body.trialDays)} روز رایگان فعال شد` : '🎉 خوش آمدی'), 600);
       return;
     }
     if (s === 'done') { clearInterval(st.suPoll); closeSignup(); showToast('حسابت ساخته شد؛ با شماره و PIN وارد شو'); return; }
@@ -545,7 +545,7 @@
   function abOverview() {
     const a = st.admin, s = a.stats, c = a.config;
     const ago = a.scan?.at ? Math.round((Date.now() - Date.parse(a.scan.at)) / 60000) : null;
-    const check = (ok, text, fix) => `<div class="${ok ? 'ok' : 'no'}"><b>${ok ? '✓' : '✗'}</b><span>${text}${!ok && fix ? ` — <a href="#" onclick="${fix};return false" style="color:var(--gold-light)">درست کن</a>` : ''}</span></div>`;
+    const check = (ok, text, fix) => `<div class="${ok ? 'ok' : 'no'}"><b>${ok ? '✓' : '✗'}</b><span>${text}${!ok && fix ? `؛ <a href="#" onclick="${fix};return false" style="color:var(--gold-light)">درست کن</a>` : ''}</span></div>`;
     return `<div class="ab-kpis">
         <div><small>کل کاربران</small><b style="color:${s.maxUsers && s.users >= s.maxUsers * 0.9 ? 'var(--red)' : 'inherit'}">${faNum(s.users ?? 0)}${s.maxUsers ? `<span style="font-size:11px;color:var(--muted)"> / ${faNum(s.maxUsers)}</span>` : ''}</b></div>
         <div><small>اعضا</small><b>${faNum(s.members)}</b></div>
@@ -558,7 +558,7 @@
         ${check(!!c.address, c.address ? `ولت دریافت: <bdi dir="ltr">${shortAddr(c.address)}</bdi> (BEP20)` : 'آدرس ولت دریافت هنوز وارد نشده؛ بدون آن هیچ‌کس نمی‌تواند پرداخت کند', "BILLING.adminTab('settings')")}
         ${check(a.system.telegramConfigured, 'ربات تلگرام برای ثبت‌نام و یادآوری' + (a.system.bot ? ` (@${esc(a.system.bot)})` : ''))}
         ${check(a.system.mentorChatLinked, 'تلگرام مدیر برای خبرِ پرداخت و دکمه‌ی تأیید/رد')}
-        ${check(!!a.scan && !a.scanError, a.scan ? `آخرین اسکن زنجیره: ${ago != null ? faNum(ago) + ' دقیقه پیش' : '—'}، ${faNum(a.scan.found || 0)} واریز دیده شد` : 'زنجیره هنوز اسکن نشده (فقط وقتی صورت‌حساب باز باشد اسکن می‌شود)')}
+        ${check(!!a.scan && !a.scanError, a.scan ? `آخرین اسکن زنجیره: ${ago != null ? faNum(ago) + ' دقیقه پیش' : '-'}، ${faNum(a.scan.found || 0)} واریز دیده شد` : 'زنجیره هنوز اسکن نشده (فقط وقتی صورت‌حساب باز باشد اسکن می‌شود)')}
         ${a.scanError ? `<div class="no"><b>!</b><span>خطای آخر اسکن: ${esc(a.scanError.error || '')}</span></div>` : ''}
         ${c.academyVip === 'off' ? '' : check(academyOk(), academyLine(), "BILLING.adminTab('settings')")}
       </div>
@@ -577,7 +577,7 @@
     if (st.funnel === undefined) { setTimeout(() => loadFunnel(days)); return '<div class="ab-meta">در حال بارگذاری…</div>'; }
     const f = st.funnel;
     const pick = [7, 30, 90].map(d => `<button class="${d === days ? 'on' : ''}" onclick="BILLING.funnelDays(${d})">${faNum(d)} روز</button>`).join('');
-    const pct = (a, b) => b ? faNum(Math.round(a / b * 100)) + '٪' : '—';
+    const pct = (a, b) => b ? faNum(Math.round(a / b * 100)) + '٪' : '-';
     // v26.9: پاسخِ بی‌ردیف (سرورِ قدیمی یا خطا) کلِ پنل را نشکند
     const body = !f ? '<div class="ab-meta">در حال بارگذاری…</div>' : (f.error || !Array.isArray(f.rows) || !f.total) ? '<div class="err-msg" style="display:block">بارگذاری نشد.</div>'
       : !f.rows.length ? '<div class="ab-meta" style="padding:10px 0">هنوز در این بازه چیزی ثبت نشده.</div>'
@@ -591,7 +591,7 @@
             <td style="text-align:center"><bdi dir="ltr">${n2(r.usdt)}</bdi></td></tr>`).join('')}</tbody></table></div>`;
     return `<div class="ab-tabs" style="margin-bottom:10px">${pick}</div>${body}
       <div class="ab-meta" style="margin-top:12px;line-height:2">درصدِ زیر «ثبت‌نام کامل» = از بازدیدها؛ زیر «پرداخت» = از ثبت‌نام‌ها. بازدید بی‌نام شمرده می‌شود (بی‌کوکی و بی‌IP). «پیش از اندازه‌گیری» = عضوهایی که قبل از این قابلیت ثبت‌نام کرده‌اند.</div>
-      <div class="fg" style="margin-top:14px"><div class="fl">ساختِ لینکِ کمپین — برای هر کانال یا اینفلوئنسر یک اسم انگلیسی کوتاه</div>
+      <div class="fg" style="margin-top:14px"><div class="fl">ساختِ لینکِ کمپین: برای هر کانال یا اینفلوئنسر یک اسم انگلیسی کوتاه</div>
         <input class="fi" id="ab-ref" dir="ltr" placeholder="مثلاً kanal-ali" maxlength="40" oninput="BILLING.refLink(this.value)"></div>
       <div id="ab-reflink" class="ab-meta" dir="ltr" style="margin-top:6px;word-break:break-all"></div>`;
   }
@@ -637,7 +637,7 @@
       ${list.length ? list.map(i => { const [sl, sc] = INV_STATUS[i.status] || [i.status, '']; let note = null; try { note = JSON.parse(i.reviewNote || 'null'); } catch (_) {}
         return `<div class="ab-row open"><div class="ab-rh" style="cursor:default"><div class="who"><b>${esc(i.name || i.uid)}، ${esc(planName(i.planId))} ${faNum(i.term)} ماه</b>
           <span><bdi dir="ltr">${n2(i.amount)} USDT</bdi>، ${faDate(i.createdAt)} ${faTime(i.createdAt)}</span></div><span class="ab-chip ${sc}">${sl}</span></div>
-          <div class="ab-rb">${note ? `<div class="ab-meta">واریز ${usdt(note.amount)} — ${esc(note.reason || '')}</div>` : ''}
+          <div class="ab-rb">${note ? `<div class="ab-meta">واریز ${usdt(note.amount)}: ${esc(note.reason || '')}</div>` : ''}
             ${i.status === 'paid' ? `<div class="ab-meta">پرداخت ${i.paidAmount ? usdt(i.paidAmount) : ''}، ${{ chain: 'اسکن خودکار', hash: 'هش تراکنش', manual: 'تأیید دستی' }[i.confirmedBy] || ''}${i.txRef ? `، <a href="https://bscscan.com/tx/${i.txRef.split(':')[0]}" target="_blank" rel="noopener" style="color:var(--gold-light)">BscScan</a>` : ''}</div>` : ''}
             ${['pending', 'review', 'expired'].includes(i.status) ? `<div class="ab-act"><button class="btn btn-primary" onclick="BILLING.approve('${i.id}')">✓ تأیید و فعال‌سازی</button><button class="btn btn-danger" onclick="BILLING.reject('${i.id}')">رد</button></div>` : ''}</div></div>`; }).join('')
         : '<div style="color:var(--muted);text-align:center;padding:14px;font-size:12px">موردی نیست</div>'}
@@ -654,7 +654,7 @@
         <div class="fgrid"><div class="fg"><div class="fl">نام پلن</div><input class="fi" data-k="name" value="${esc(p.name)}" maxlength="40"></div>
           <div class="fg"><div class="fl">شناسه</div><input class="fi" data-k="id" value="${esc(p.id)}" dir="ltr" maxlength="20"></div></div>
         <div class="fg tf-gap"><div class="fl">توضیح کوتاه</div><input class="fi" data-k="tagline" value="${esc(p.tagline)}" maxlength="140"></div>
-        <div class="fg tf-gap"><div class="fl">قیمت (USDT) — ۱ / ۳ / ۶ / ۱۲ ماه</div><div class="ab-prices">${TERMS.map(t => `<input class="fi" data-t="${t}" inputmode="decimal" value="${p.prices[t] ?? ''}" placeholder="—">`).join('')}</div>
+        <div class="fg tf-gap"><div class="fl">قیمت (USDT) برای ۱ / ۳ / ۶ / ۱۲ ماه</div><div class="ab-prices">${TERMS.map(t => `<input class="fi" data-t="${t}" inputmode="decimal" value="${p.prices[t] ?? ''}" placeholder="-">`).join('')}</div>
           <div class="ab-disc">${TERMS.filter(t => t > 1 && p.prices[t] && p.prices[1]).map(t => `${TERM_FA[t]}: ${pct(discount(p, t))} تخفیف`).join('، ') || ''}</div></div>
         <div class="fgrid tf-gap"><div class="fg"><div class="fl">هشدار قیمت</div><input class="fi" data-k="alerts" type="number" min="0" max="200" value="${p.alerts}"></div>
           <div class="fg"><div class="fl">چه کسی می‌بیند</div><select class="fi" data-k="audience"><option value="public" ${p.audience === 'public' ? 'selected' : ''}>همه</option><option value="vip" ${p.audience === 'vip' ? 'selected' : ''}>فقط VIP</option></select></div></div>
@@ -675,9 +675,9 @@
           <button type="button" class="icon-btn" onclick="BILLING.moveFeat(${i},-1)" ${i ? '' : 'disabled'} aria-label="بالا">↑</button>
           <button type="button" class="icon-btn" onclick="BILLING.moveFeat(${i},1)" ${i < feats.length - 1 ? '' : 'disabled'} aria-label="پایین">↓</button>
           <button type="button" class="icon-btn danger" onclick="BILLING.delFeat(${i})" aria-label="حذف">×</button></div>
-        <input class="fi ab-en" data-f="en" value="${esc(f.en || '')}" maxlength="80" dir="ltr" placeholder="English (optional) — for the English landing page">
+        <input class="fi ab-en" data-f="en" value="${esc(f.en || '')}" maxlength="80" dir="ltr" placeholder="English (optional), for the English landing page">
         <div class="ab-tg">${plans.map((p, pi) => `<label><input type="checkbox" data-pi="${pi}" ${(f.off || []).includes(p.id) ? '' : 'checked'}> ${esc(p.name)}</label>`).join('')}</div></div>`).join('')
-        || '<div class="ab-meta" style="padding:8px 0">هنوز امکانی نیست — فقط هشدار و تحلیلگر خودکار نشان داده می‌شود.</div>'}
+        || '<div class="ab-meta" style="padding:8px 0">هنوز امکانی نیست؛ فقط هشدار و تحلیلگر خودکار نشان داده می‌شود.</div>'}
       <button type="button" class="btn btn-ghost" onclick="BILLING.addFeat()">+ امکان تازه</button></div>`;
   }
   function abSettings() {
@@ -694,11 +694,11 @@
         <div class="fg"><div class="fl">کسریِ قابل‌قبول (USDT)</div><input class="fi" id="ab-tol" type="number" min="0" max="5" step="0.1" value="${c.underpayTolerance}"></div></div>
       <div class="ab-meta">کسری: اگر صرافی کارمزد را از مبلغ کم کند، واریزی که تا این مقدار کمتر است هم پذیرفته می‌شود.</div>
       <div class="fg tf-gap"><div class="fl">دانشجوهای VIP آکادمی (samadicapital.com)</div>
-        <select class="fi" id="ab-acvip">${[['all', 'همه‌ی VIPها — فعلی و قبلی'], ['active', 'فقط VIPهای فعلی'], ['off', 'خاموش — فقط فهرست دستیِ پایین']]
+        <select class="fi" id="ab-acvip">${[['all', 'همه‌ی VIPها (فعلی و قبلی)'], ['active', 'فقط VIPهای فعلی'], ['off', 'خاموش: فقط فهرست دستیِ پایین']]
           .map(([v, t]) => `<option value="${v}" ${c.academyVip === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
         <div class="ab-meta">${academyLine()}. لازم نیست شماره‌شان را بنویسی: موقع ثبت‌نام از آکادمی چک می‌شود و هر ۶ ساعت VIPهای تازه روی عضوهای موجود هم اعمال می‌شود. آکادمی فقط شماره‌ی VIPها را می‌دهد، نه اطلاعات دیگر.</div>
         <button class="btn btn-ghost" style="margin-top:8px" onclick="BILLING.academySync(this)">🔄 همین حالا از آکادمی بخوان</button></div>
-      <div class="fg tf-gap"><div class="fl">شماره‌های VIPِ اضافه (دستی) — ${faNum(c.vipPhones.length)} شماره</div><textarea class="fi" id="ab-vip" rows="4" dir="ltr" placeholder="09121234567">${esc(c.vipPhones.join('\n'))}</textarea>
+      <div class="fg tf-gap"><div class="fl">شماره‌های VIPِ اضافه (دستی): ${faNum(c.vipPhones.length)} شماره</div><textarea class="fi" id="ab-vip" rows="4" dir="ltr" placeholder="09121234567">${esc(c.vipPhones.join('\n'))}</textarea>
         <div class="ab-meta">برای کسی که در آکادمی VIP نیست ولی می‌خواهی قیمت VIP بگیرد. هر خط یک شماره؛ روی عضوهای موجود هم همین حالا اعمال می‌شود.</div></div>
       <button class="btn btn-primary" onclick="BILLING.saveSettings()">ذخیره‌ی تنظیمات</button>`;
   }

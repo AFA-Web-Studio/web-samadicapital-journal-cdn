@@ -163,13 +163,13 @@
   const ink = hex => { const n = parseInt(String(hex).slice(1), 16); return ((n >> 16 & 255) * 0.299 + (n >> 8 & 255) * 0.587 + (n & 255) * 0.114) > 160 ? '#131722' : '#FFFFFF'; };
   function precisionOf(p) { p = Math.abs(+p) || 0; return p >= 1000 ? 1 : p >= 100 ? 2 : p >= 1 ? 3 : p >= 0.1 ? 4 : p >= 0.01 ? 5 : p >= 0.0001 ? 6 : 8; }
   const prec = () => S.chart?.getPriceVolumePrecision?.()?.price ?? 2;
-  const fmt = (v, p = prec()) => isNum(v) ? v.toLocaleString('en-US', { minimumFractionDigits: p, maximumFractionDigits: p }) : '—';
-  const fmtP = v => { if (!isNum(v)) return '—'; const d = isG() ? (isNum(S.prec) ? S.prec : precisionOf(v)) : precisionOf(v); return v.toLocaleString('en-US', { minimumFractionDigits: Math.min(d, 2), maximumFractionDigits: d }); };
+  const fmt = (v, p = prec()) => isNum(v) ? v.toLocaleString('en-US', { minimumFractionDigits: p, maximumFractionDigits: p }) : '-';
+  const fmtP = v => { if (!isNum(v)) return '-'; const d = isG() ? (isNum(S.prec) ? S.prec : precisionOf(v)) : precisionOf(v); return v.toLocaleString('en-US', { minimumFractionDigits: Math.min(d, 2), maximumFractionDigits: d }); };
   const sgn = v => v > 0 ? '+' : v < 0 ? '−' : '';
   const fmtS = v => sgn(v) + fmt(Math.abs(v));
   const pct = (a, b) => (b - a) / a * 100;
   const fmtPct = v => isNum(v) ? sgn(v) + Math.abs(v).toFixed(2) + '%' : '';
-  const fmtVol = v => !isNum(v) ? '—' : v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(2) + 'K' : v.toFixed(2);
+  const fmtVol = v => !isNum(v) ? '-' : v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(2) + 'K' : v.toFixed(2);
   function fmtDur(ms) {
     const m = Math.round(Math.abs(ms) / 6e4), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mm = m % 60;
     return d ? `${d}d${h ? ' ' + h + 'h' : ''}` : h ? `${h}h${mm ? ' ' + mm + 'm' : ''}` : `${mm}m`;
@@ -318,7 +318,7 @@
   }
   const isPeak = (c, i) => { const n = [c[i - 1], c[i + 1]].filter(Boolean); return !n.length || n.every(p => c[i].y <= p.y); };
   const ptLabel = (k, i, text, color) => { const up = isPeak(k.c, i); return F.txt(k.c[i].x, k.c[i].y + (up ? -8 : 8), text, { color: color || k.col, align: 'center', base: up ? 'bottom' : 'top', size: 12, weight: 700 }); };
-  const ratio = (num, den) => { const r = Math.abs(num) / Math.abs(den); return isNum(r) ? r.toFixed(3) : '—'; };
+  const ratio = (num, den) => { const r = Math.abs(num) / Math.abs(den); return isNum(r) ? r.toFixed(3) : '-'; };
   const midPt = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
   // ── سازنده‌ی شکل‌های هر ابزار ──
@@ -1453,9 +1453,9 @@
     if (gen !== S.gen) return;
     if (!res.ok) {
       S.data = []; cancelDrawing(); clearOverlays(); S.chart.clearData();
-      msg(res.status === 404 ? tr(`${S.coin} در ${srcName()} پیدا نشد — منبعِ دیگری را امتحان کن.`, `${S.coin} was not found on ${srcName()} — try another source.`)
+      msg(res.status === 404 ? tr(`${S.coin} در ${srcName()} پیدا نشد؛ منبعِ دیگری را امتحان کن.`, `${S.coin} was not found on ${srcName()}. Try another source.`)
         : res.err === 'offline' ? tr('اینترنت در دسترس نیست. با اتصال دوباره، نمودار بارگذاری می‌شود.', 'No internet connection. The chart will load when you are back online.')
-        : tr(`${srcName()} الان پاسخ نمی‌دهد — منبعِ دیگری را امتحان کن.`, `${srcName()} is not responding — try another source.`), 'err');
+        : tr(`${srcName()} الان پاسخ نمی‌دهد؛ منبعِ دیگری را امتحان کن.`, `${srcName()} is not responding. Try another source.`), 'err');
       paintHead(); return;
     }
     S.data = res.list; S.more = res.more;
@@ -1584,8 +1584,8 @@
     const el = $('ch-save'); if (!el) return;
     if (readOnly()) { el.textContent = tr('فقط‌خواندنی (نمای ناظر)', 'Read-only (mentor view)'); el.className = 'ch-save'; return; }
     const m = { saving: [tr('در حالِ ذخیره…', 'Saving…'), ''], saved: [tr('✓ ذخیره شد', '✓ Saved'), 'ok'],
-      local: [tr('روی همین دستگاه ذخیره شد — با اتصال همگام می‌شود', 'Saved on this device — will sync when online'), 'warn'],
-      full: [tr('حجمِ تحلیل‌ها از سقف گذشت — چند شکلِ قدیمی را پاک کن', 'Drawing storage is full — remove some old drawings'), 'warn'] }[k] || ['', ''];
+      local: [tr('روی همین دستگاه ذخیره شد؛ با اتصال همگام می‌شود', 'Saved on this device; will sync when online'), 'warn'],
+      full: [tr('حجمِ تحلیل‌ها از سقف گذشت؛ چند شکلِ قدیمی را پاک کن', 'Drawing storage is full; remove some old drawings'), 'warn'] }[k] || ['', ''];
     el.textContent = m[0]; el.className = 'ch-save ' + m[1];
   }
 
@@ -1722,7 +1722,7 @@
     cancelDrawing();
     const def = T[id]; if (!def) return;
     if (def.special) { S.tool = id; paintTools(); if (id === 'eraser') { deselect(); hint('eraser'); } return; }
-    if (!def.transient && S.recs.size >= MAX_DRAWINGS) { showToast(tr(`حداکثر ${fa(MAX_DRAWINGS)} شکل برای هر نماد — چند تا را پاک کن`, `Up to ${MAX_DRAWINGS} drawings per symbol — remove a few first`)); S.tool = 'cursor'; paintTools(); return; }
+    if (!def.transient && S.recs.size >= MAX_DRAWINGS) { showToast(tr(`حداکثر ${fa(MAX_DRAWINGS)} شکل برای هر نماد؛ چند تا را پاک کن`, `Up to ${MAX_DRAWINGS} drawings per symbol. Remove a few first`)); S.tool = 'cursor'; paintTools(); return; }
     if (S.hidden) toggleHidden();
     S.tool = id; if (def.g && def.g !== 'ruler') S.store.prefs.gl = { ...(S.store.prefs.gl || {}), [def.g]: id };
     deselect(); paintTools();
@@ -1812,7 +1812,7 @@
     S.lockAll = !S.lockAll; S.store.prefs.lock = S.lockAll;
     for (const id of S.recs.keys()) refresh(id);
     paintTools(); scheduleSave();
-    showToast(S.lockAll ? tr('همه‌ی شکل‌ها قفل شدند — جابه‌جا نمی‌شوند', 'All drawings locked — they can no longer be moved') : tr('قفلِ شکل‌ها باز شد', 'All drawings unlocked'));
+    showToast(S.lockAll ? tr('همه‌ی شکل‌ها قفل شدند، جابه‌جا نمی‌شوند', 'All drawings locked; they can no longer be moved') : tr('قفلِ شکل‌ها باز شد', 'All drawings unlocked'));
   }
   function toggleStay() {
     S.stay = !S.stay; S.store.prefs.stay = S.stay; paintTools(); scheduleSave();
@@ -1898,15 +1898,15 @@
       el.textContent = ''; const sp = document.createElement('span'); sp.textContent = t; el.append(sp);
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ch-hintx'; b.innerHTML = ICON.close;
       b.title = x; b.setAttribute('aria-label', x); b.addEventListener('click', ev => { ev.stopPropagation(); startTool('cursor'); }); el.append(b); el.hidden = false; };
-    if (id === 'eraser') { put(tr('پاک‌کن: روی هر شکل بزنی پاک می‌شود — Esc یا نشانگر برای خروج', 'Eraser: tap a drawing to remove it — Esc or the cursor to exit'), tr('خروج از پاک‌کن', 'Exit the eraser')); return; }
+    if (id === 'eraser') { put(tr('پاک‌کن: روی هر شکل بزنی پاک می‌شود؛ Esc یا نشانگر برای خروج', 'Eraser: tap a drawing to remove it; Esc or the cursor to exit'), tr('خروج از پاک‌کن', 'Exit the eraser')); return; }
     const def = T[id]; if (!def) return;
     let t;
     if (def.pad) t = `${nm(def)}: ${tr('روی نمودار بکش', 'draw on the chart')}`;
     else {
       const n = def.steps || def.pts, i = clamp((step || 1) - 1, 0, n - 1);
-      t = def.multi ? `${nm(def)}: ${ptName(def, i)}` + (i >= 2 ? tr(' — دوبار کلیک، Enter یا ✓ = پایان', ' — double-click, Enter or ✓ to finish') : '')
+      t = def.multi ? `${nm(def)}: ${ptName(def, i)}` + (i >= 2 ? tr('؛ دوبار کلیک، Enter یا ✓ = پایان', '; double-click, Enter or ✓ to finish') : '')
         : `${nm(def)}: ${ptName(def, i, n === 2)}` + (n > 1 ? tr(` (${fa(i + 1)} از ${fa(n)})`, ` (${i + 1} of ${n})`) : '');
-      if (def.steps === 1 && def.pts > 1) t += tr(' — بعد هدف و حد ضرر را بکش', ' — then drag the target and stop');
+      if (def.steps === 1 && def.pts > 1) t += tr('، بعد هدف و حد ضرر را بکش', ', then drag the target and stop');
     }
     put(t + (S.touch ? (def.pad ? '' : tr(' · بکش و رها کن', ' · drag, then lift')) : def.multi ? '' : tr(' · Esc یا راست‌کلیک = لغو', ' · Esc or right-click to cancel')), tr('لغوِ رسم', 'Cancel drawing'));
     if (def.multi && (step || 1) >= 3) {   // دکمه‌ی پایان (برای گوشی که دوبار-ضربه ندارد)
@@ -1937,7 +1937,7 @@
     const coinEl = $('ch-coinname'); if (coinEl) coinEl.textContent = S.coin;
     const quote = $('ch-quote'); if (quote) quote.textContent = quoteOf();
     const lastEl = $('ch-last'), chg = $('ch-chg');
-    if (lastEl) lastEl.textContent = last ? fmtP(last.close) : '—';
+    if (lastEl) lastEl.textContent = last ? fmtP(last.close) : '-';
     if (chg) {
       let ref = null;
       if (last) { const from = last.timestamp - 864e5; ref = S.data.find(k => k.timestamp >= from) || null; }
@@ -1952,11 +1952,11 @@
     const logo = $('ch-logo'); if (logo) logo.innerHTML = symLogo(S.coin);
     const IR_VIA = { tgju: 'TGJU', bitpin: tr('بیت‌پین (Bitpin)', 'Bitpin'), tabdeal: tr('تبدیل (Tabdeal)', 'Tabdeal'), nobitex: tr('نوبیتکس (Nobitex)', 'Nobitex') };
     const info = $('ch-srcinfo'); if (info) info.textContent = S.src === 'ir'
-      ? tr(`داده: ${IR_VIA[S.via] || 'TGJU'} — قیمت به تومان`, `Data: ${IR_VIA[S.via] || 'TGJU'} — prices in Toman`)
+      ? tr(`داده: ${IR_VIA[S.via] || 'TGJU'}، قیمت به تومان`, `Data: ${IR_VIA[S.via] || 'TGJU'}, prices in Toman`)
         + (S.todayOnly ? tr(' · تاریخچه‌ی درون‌روزی از امروز ثبت می‌شود؛ روزهای قبل با تایم‌فریمِ روزانه', ' · intraday history is recorded from today on; use 1D for earlier days')
           : S.irSince ? tr(` · درون‌روزی از ${irDate(S.irSince)}؛ پیش از آن با تایم‌فریمِ روزانه`, ` · intraday since ${irDate(S.irSince)}; use 1D before that`) : '')
       : S.src === 'hlx'
-      ? tr('داده: Hyperliquid، بازارهای HIP-3 (trade.xyz) — ۲۴ساعته؛ بیرون از ساعتِ بورس قیمت از اوراکل', 'Data: Hyperliquid HIP-3 markets (trade.xyz) — 24/7; oracle-priced outside exchange hours')
+      ? tr('داده: Hyperliquid، بازارهای HIP-3 (trade.xyz)، ۲۴ساعته؛ بیرون از ساعتِ بورس قیمت از اوراکل', 'Data: Hyperliquid HIP-3 markets (trade.xyz), 24/7; oracle-priced outside exchange hours')
       : isG() ? tr('داده: Yahoo Finance (آتی‌ها و شاخص‌ها ممکن است چند دقیقه تأخیر داشته باشند)', 'Data: Yahoo Finance (futures and indices may be delayed)')
       : tr(`داده: ${srcName()}${S.src === 'bybit' ? ' (به‌جای بایننس)' : ''}`, `Data: ${srcName()}${S.src === 'bybit' ? ' (Binance stand-in)' : ''}`);
     paintClock();
@@ -1973,11 +1973,11 @@
     if (!ro) {
       for (const g of GROUPS) {
         const cur = g.tools.includes(S.tool) ? S.tool : groupTool(g), d = T[cur], on = g.tools.includes(S.tool);
-        h += `<div class="ch-gw">${btn(`${on ? ' on' : ''}${d.cls ? ' ' + d.cls : ''}`, `${EN() ? d.en : d.fa + ' — ' + d.en}${d.key ? ' (' + d.key + ')' : ''}`, `SCCHART.gclick('${g.id}',this)`, d.ic, ` data-g="${g.id}" aria-pressed="${on}"`)}`
+        h += `<div class="ch-gw">${btn(`${on ? ' on' : ''}${d.cls ? ' ' + d.cls : ''}`, `${EN() ? d.en : d.fa + ' / ' + d.en}${d.key ? ' (' + d.key + ')' : ''}`, `SCCHART.gclick('${g.id}',this)`, d.ic, ` data-g="${g.id}" aria-pressed="${on}"`)}`
           + `<button type="button" class="ch-garr" aria-label="${esc(tr('ابزارهای ' + g.fa, g.en))}" onclick="SCCHART.fly('${g.id}',this)">${ICON.tri}</button></div>`;
       }
       h += '<span class="ch-sep"></span>';
-      h += btn(S.tool === 'scMeasure' || S.measureId ? ' on' : '', tr('خط‌کش — اندازه‌گیریِ موقت (Shift + کلیک)', 'Measure (Shift + Click)'), "SCCHART.tool('scMeasure')", T.scMeasure.ic, ' data-t="ruler"');
+      h += btn(S.tool === 'scMeasure' || S.measureId ? ' on' : '', tr('خط‌کش: اندازه‌گیریِ موقت (Shift + کلیک)', 'Measure (Shift + Click)'), "SCCHART.tool('scMeasure')", T.scMeasure.ic, ' data-t="ruler"');
       h += btn('', isG() ? tr('هشدار فقط برای رمزارزها', 'Alerts: crypto symbols only') : tr('افزودنِ هشدار (Alt+A)', 'Create alert (Alt+A)'), 'SCCHART.alert()', ICON.bell, ` data-t="alert"${isG() ? ' disabled' : ''}`);
       h += btn(rpOn() ? ' on' : '', tr('بازپخشِ بازار (تمرین روی گذشته)', 'Bar replay'), 'SCCHART.replay()', ICON.replay, ' data-t="replay"');
       h += '<span class="ch-sep"></span>';
@@ -2019,8 +2019,8 @@
   // ── منبع (مثلِ انتخابِ صرافی در TradingView): کریپتو و بازارهای جهانی ──
   function srcMenu(el) {
     const row = s => `<button type="button" class="ch-popi${s.id === S.src ? ' on' : ''}" data-src="${s.id}" onclick="SCCHART.src('${s.id}');SCCHART.closePop()"><i></i><span><b>${esc(srcLabel(s))}</b>`
-      + (s.id === 'ir' ? `<small>${tr('طلا، سکه، دلار، تتر و نقره — قیمت به تومان', 'Gold, coins, dollar, Tether, silver — in Toman')}</small>`
-        : s.id === 'hlx' ? `<small>${tr('طلا، نفت، شاخص‌ها و سهام روی Hyperliquid — ۲۴ساعته', 'Gold, oil, indices and stocks on Hyperliquid — 24/7')}</small>`
+      + (s.id === 'ir' ? `<small>${tr('طلا، سکه، دلار، تتر و نقره به تومان', 'Gold, coins, dollar, Tether, silver in Toman')}</small>`
+        : s.id === 'hlx' ? `<small>${tr('طلا، نفت، شاخص‌ها و سهام روی Hyperliquid، ۲۴ساعته', 'Gold, oil, indices and stocks on Hyperliquid, 24/7')}</small>`
         : s.g ? `<small>${tr('فارکس، طلا، نقره، نفت، شاخص‌ها، سهام', 'Forex, gold, silver, oil, indices, stocks')}</small>` : s.id === 'bybit' ? `<small>${tr('به‌جای بایننس', 'Binance stand-in')}</small>` : '') + '</span></button>';
     openPop('src', el, `<div class="ch-poph">${tr('صرافی‌های کریپتو', 'Crypto exchanges')}</div>` + SOURCES.filter(s => !s.g).map(row).join('')
       + `<div class="ch-poph">${tr('بازارهای جهانی', 'Global markets')}</div>` + SOURCES.filter(s => s.g).map(row).join(''));
@@ -2373,7 +2373,7 @@
       <div class="ch-head">
         <button type="button" class="ch-coin" id="ch-coinb" onclick="SCCHART.pick()" aria-label="${tr('انتخابِ نماد و منبع', 'Symbol search')}"><span id="ch-logo">${symLogo(S.coin)}</span><span class="ch-cname"><span class="ch-cl" dir="ltr"><b id="ch-coinname">${esc(S.coin)}</b><small id="ch-quote"></small></span><small class="ch-csrc" id="ch-csrc"></small></span>${ICON.chev}</button>
         <button type="button" class="ch-cmpb" id="ch-cmpb" onclick="SCCHART.compare()" title="${tr('مقایسه‌ی نماد', 'Compare symbol')}" aria-label="${tr('مقایسه‌ی نماد', 'Compare symbol')}" aria-pressed="false">${ICON.cmp}</button>
-        <div class="ch-px" dir="ltr"><b id="ch-last">—</b><span id="ch-chg" class="ch-chg"></span></div>
+        <div class="ch-px" dir="ltr"><b id="ch-last">-</b><span id="ch-chg" class="ch-chg"></span></div>
         <div class="ch-srcs" id="ch-srcs" role="group" aria-label="${tr('منبعِ داده', 'Data source')}"><button type="button" class="on ch-srcb" id="ch-srcb" onclick="SCCHART.srcMenu(this)" aria-haspopup="true">${esc(srcName())}</button></div>
         <div class="ch-lang" id="ch-lang" role="group" aria-label="${tr('زبانِ نمودار', 'Chart language')}"><button type="button" data-l="fa" lang="fa" onclick="SCCHART.lang('fa')">فا</button><button type="button" data-l="en" lang="en" onclick="SCCHART.lang('en')">EN</button></div>
         <button type="button" class="ch-thm ch-layb" id="ch-layb" onclick="SCCHART.layMenu(this)" aria-haspopup="true"></button>
@@ -3093,7 +3093,7 @@
       if (sg) { const [key, f] = sg.parentElement.dataset.seg.split('.'); c[key][f] = +sg.dataset.v; sg.parentElement.querySelectorAll('button').forEach(b => { const on = b === sg; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); apply(c); return; }
       if (t.id === 'ch-idef') { c = specDefault(name); render(); apply(c); return; }
       if (t.id === 'ch-iok') {
-        if (bad.size) { const e = $('ch-ierr'); e.textContent = tr('عددِ نادرست — مقدارِ قرمز را درست کن.', 'Invalid value — fix the field in red.'); e.hidden = false; const first = box.querySelector('.bad'), p = first?.closest('[data-p]'); if (p && p.dataset.p !== cur) showTab(p.dataset.p); first?.focus(); return; }
+        if (bad.size) { const e = $('ch-ierr'); e.textContent = tr('عددِ نادرست: مقدارِ قرمز را درست کن.', 'Invalid value: fix the field in red.'); e.hidden = false; const first = box.querySelector('.bad'), p = first?.closest('[data-p]'); if (p && p.dataset.p !== cur) showTab(p.dataset.p); first?.focus(); return; }
         close(true); return;
       }
       if (t.id === 'ch-ino' || t.closest('#chs-x')) { close(false); return; }
@@ -3521,7 +3521,7 @@
   function copySel() {
     const id = S.selected, m = S.recs.get(id), o = id && S.chart.getOverlayById(id); if (!m || !o) return false;
     S.clip = { n: m.n, p: o.points.map(pt => [tsOfPoint(pt), pt.value]), c: m.c, w: m.w, s: m.s, x: JSON.parse(JSON.stringify(m.x || {})) };
-    showToast(tr('شکل کپی شد — Ctrl+V برای چسباندن', 'Drawing copied — Ctrl+V to paste')); return true;
+    showToast(tr('شکل کپی شد؛ Ctrl+V برای چسباندن', 'Drawing copied; Ctrl+V to paste')); return true;
   }
   function pasteClip() {
     const c = S.clip; if (!c || readOnly() || !T[c.n]) return false;
@@ -3956,7 +3956,7 @@
       const el = $('ch-cmpcur'); if (!el) return;
       el.innerHTML = S.cmp.length ? S.cmp.map((it, k) => `<div class="ch-cmpr"><i style="background:${it.col}"></i>${symLogo(it.c, it.s)}<b dir="ltr">${esc(it.c)}</b><small>${esc(srcName(it.s))}</small>`
         + `<button type="button" class="chs-x" data-cmprm="${k}" aria-label="${esc(tr('حذفِ ', 'Remove ') + it.c)}">${ICON.close}</button></div>`).join('')
-        : `<div class="ch-pempty">${tr('هنوز نمادی اضافه نشده — از فهرستِ زیر انتخاب کن.', 'No symbols yet — pick one below.')}</div>`;
+        : `<div class="ch-pempty">${tr('هنوز نمادی اضافه نشده؛ از فهرستِ زیر انتخاب کن.', 'No symbols yet. Pick one below.')}</div>`;
     };
     let seq = 0;
     const paintList = async () => {
@@ -4304,9 +4304,9 @@
       if (b) b.disabled = false;
       const st = r?.status;
       if (st === 402) { if (S.alerts) S.alerts.entitled = false; render(); return; }
-      err(st === 409 ? tr('سقفِ تعدادِ هشدارهایت پر است — یکی را در صفحه‌ی هشدارها حذف کن.', 'You have reached your alert limit.')
+      err(st === 409 ? tr('سقفِ تعدادِ هشدارهایت پر است؛ یکی را در صفحه‌ی هشدارها حذف کن.', 'You have reached your alert limit.')
         : st === 503 ? tr('سرویسِ هشدار موقتاً خاموش است.', 'The alert service is temporarily off.')
-        : !r ? tr('اینترنت در دسترس نیست.', 'You are offline.') : tr('ذخیره نشد — دوباره امتحان کن.', 'Could not save — try again.'));
+        : !r ? tr('اینترنت در دسترس نیست.', 'You are offline.') : tr('ذخیره نشد؛ دوباره امتحان کن.', 'Could not save. Try again.'));
     }
     render();
     box.onclick = async ev => {
@@ -4409,7 +4409,7 @@
     const k = ev.shiftKey ? 10 : 1, r = nudge(dir[0] * k, dir[1] * k);
     if (!r) return;
     ev.preventDefault(); ev.stopPropagation();   // نه اسکرولِ صفحه، نه جابه‌جاییِ نمودار (Shift+←/→ کتابخانه)، نه واچ‌لیست
-    if (r === 'locked' && !ev.repeat) showToast(tr('این شکل قفل است — اول قفل را باز کن', 'This drawing is locked — unlock it first'));
+    if (r === 'locked' && !ev.repeat) showToast(tr('این شکل قفل است؛ اول قفل را باز کن', 'This drawing is locked; unlock it first'));
   }
   // ── تنظیماتِ نمودار (مثلِ Settings در TradingView): رنگِ شمع‌ها، خطِ وضعیت، خطِ قیمت، سقف/کف، شبکه، مقیاس، تم ──
   function openChartSettings() {
@@ -4538,8 +4538,8 @@
     if (on) { paintWL(); wlPoll(); }
     requestAnimationFrame(() => S.chart?.resize());
   }
-  const fmtQ = p => isNum(p) ? fmtP(p) : '—';
-  const fmtC = c => isNum(c) ? (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(c).toFixed(2) + '%' : '—';
+  const fmtQ = p => isNum(p) ? fmtP(p) : '-';
+  const fmtC = c => isNum(c) ? (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(c).toFixed(2) + '%' : '-';
   const chgCls = c => isNum(c) ? (c > 0 ? 'up' : c < 0 ? 'down' : '') : '';
   function paintWL() {
     const p = $('ch-wl'); if (!p || p.hidden || S.wlDrag) return;
@@ -4565,7 +4565,7 @@
       + `<button type="button" class="ch-wlbtn" data-wa="close" title="${tr('بستنِ واچ‌لیست', 'Close watchlist')}" aria-label="${tr('بستنِ واچ‌لیست', 'Close watchlist')}">${ICON.close}</button></div>`
       + menu + ren
       + `<div class="ch-wlcols" role="row"><button type="button" data-sort="sym">${tr('نماد', 'Symbol')}${arrow('sym')}</button><button type="button" data-sort="p">${tr('آخرین', 'Last')}${arrow('p')}</button><button type="button" data-sort="c">${tr('تغییر٪', 'Chg%')}${arrow('c')}</button><span></span></div>`
-      + `<div class="ch-wll" role="list" aria-label="${tr('واچ‌لیست', 'Watchlist')}">${items.length ? items.map(row).join('') : `<div class="ch-pempty">${tr('این لیست خالی است — با «+» نماد اضافه کن.', 'This list is empty — add symbols with «+».')}</div>`}</div>`
+      + `<div class="ch-wll" role="list" aria-label="${tr('واچ‌لیست', 'Watchlist')}">${items.length ? items.map(row).join('') : `<div class="ch-pempty">${tr('این لیست خالی است؛ با «+» نماد اضافه کن.', 'This list is empty. Add symbols with «+».')}</div>`}</div>`
       + `<div class="ch-wlf">${tr('قیمت‌ها از ', 'Prices from ') + srcName()}</div>`;
     if (S.wlRename) setTimeout(() => $('ch-wlname')?.focus(), 30);
   }
