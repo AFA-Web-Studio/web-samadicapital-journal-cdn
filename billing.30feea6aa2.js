@@ -297,7 +297,7 @@
       <div class="bl-terms" role="tablist">${terms.map(t => `<button type="button" class="${t === st.term ? 'on' : ''}" onclick="BILLING.term(${t})">${TERM_FA[t]}${best(t) >= 1 ? `<small>−${pct(best(t))}</small>` : ''}</button>`).join('')}</div>
       <div class="bl-plans">${cat.map(planBtn).join('')}</div>
       ${cmp}
-      <div class="bl-note">پرداخت با تتر (USDT) یا USDC روی شبکه‌ی BEP20 — تأیید خودکار، بدون کارت بانکی.<br>ژورنال‌های خارجیِ مشابه معمولاً ماهی ۳۰ دلار به بالا هستند.</div>
+      <div class="bl-note">پرداخت با تتر (USDT) یا USDC روی شبکه‌ی BEP20 — تأیید خودکار.<br>ژورنال‌های خارجیِ مشابه معمولاً ماهی ۳۰ دلار به بالا هستند.</div>
       <div class="bl-cta"><button class="btn btn-primary" ${price ? '' : 'disabled'} onclick="BILLING.checkout()">${price ? `پرداخت ${usdt(price)} — ${esc(sel.name)}، ${TERM_FA[st.term]}` : 'یک پلن و مدت انتخاب کن'}</button></div>`);
   }
   // قیمتِ متحرک هنگام عوض‌شدن دوره (همان حس NumberFlowِ 21st.dev)
@@ -434,7 +434,7 @@
     if (!p) { p = document.createElement('div'); p.id = 'su-panel'; lc.appendChild(p); }
     p.style.display = '';
     p.innerHTML = `
-      <div class="lg-head"><b>ساخت حساب ژورنال</b><span>${faNum(7)} روز رایگان، بدون کارت. شماره‌ات با تلگرام تأیید می‌شود.</span></div>
+      <div class="lg-head"><b>ساخت حساب ژورنال</b><span>${faNum(7)} روز رایگان. شماره‌ات با تلگرام تأیید می‌شود.</span></div>
       <div class="fg"><div class="fl">نام و نام خانوادگی</div><input id="su-name" class="fi" autocomplete="name" maxlength="60"></div>
       <div class="fg" style="margin-top:12px"><div class="fl">شماره موبایل</div><input id="su-phone" class="fi lg-in" type="tel" inputmode="numeric" autocomplete="tel" placeholder="09xxxxxxxxx" maxlength="11" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)"></div>
       <div class="fgrid" style="margin-top:12px">
