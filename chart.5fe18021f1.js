@@ -1908,7 +1908,7 @@
         : `${nm(def)}: ${ptName(def, i, n === 2)}` + (n > 1 ? tr(` (${fa(i + 1)} از ${fa(n)})`, ` (${i + 1} of ${n})`) : '');
       if (def.steps === 1 && def.pts > 1) t += tr('، بعد هدف و حد ضرر را بکش', ', then drag the target and stop');
     }
-    put(t + (S.touch ? (def.pad ? '' : tr(' · بکش و رها کن', ' · drag, then lift')) : def.multi ? '' : tr(' · Esc یا راست‌کلیک = لغو', ' · Esc or right-click to cancel')), tr('لغوِ رسم', 'Cancel drawing'));
+    put(t + (S.touch ? (def.pad ? '' : tr('؛ بکش و رها کن', '; drag, then lift')) : def.multi ? '' : tr('؛ Esc یا راست‌کلیک = لغو', '; Esc or right-click to cancel')), tr('لغوِ رسم', 'Cancel drawing'));
     if (def.multi && (step || 1) >= 3) {   // دکمه‌ی پایان (برای گوشی که دوبار-ضربه ندارد)
       const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'ch-hintx ch-hintok'; ok.textContent = '✓';
       ok.title = tr('پایانِ رسم', 'Finish drawing'); ok.setAttribute('aria-label', ok.title);
@@ -1942,7 +1942,7 @@
       let ref = null;
       if (last) { const from = last.timestamp - 864e5; ref = S.data.find(k => k.timestamp >= from) || null; }
       const p = last && ref ? pct(ref.open, last.close) : null;
-      chg.textContent = isNum(p) ? `${p >= 0 ? '+' : '−'}${Math.abs(p).toFixed(2)}% · 24h` : '';
+      chg.textContent = isNum(p) ? `${p >= 0 ? '+' : '−'}${Math.abs(p).toFixed(2)}% (24h)` : '';
       chg.className = 'ch-chg ' + (isNum(p) ? (p >= 0 ? 'up' : 'down') : '');
     }
     const sb = $('ch-srcb'); if (sb) { sb.innerHTML = `<span>${esc(srcName())}</span>${ICON.chev}`; sb.title = tr('منبعِ داده: ', 'Data source: ') + srcName(); }
@@ -1953,8 +1953,8 @@
     const IR_VIA = { tgju: 'TGJU', bitpin: tr('بیت‌پین (Bitpin)', 'Bitpin'), tabdeal: tr('تبدیل (Tabdeal)', 'Tabdeal'), nobitex: tr('نوبیتکس (Nobitex)', 'Nobitex') };
     const info = $('ch-srcinfo'); if (info) info.textContent = S.src === 'ir'
       ? tr(`داده: ${IR_VIA[S.via] || 'TGJU'}، قیمت به تومان`, `Data: ${IR_VIA[S.via] || 'TGJU'}, prices in Toman`)
-        + (S.todayOnly ? tr(' · تاریخچه‌ی درون‌روزی از امروز ثبت می‌شود؛ روزهای قبل با تایم‌فریمِ روزانه', ' · intraday history is recorded from today on; use 1D for earlier days')
-          : S.irSince ? tr(` · درون‌روزی از ${irDate(S.irSince)}؛ پیش از آن با تایم‌فریمِ روزانه`, ` · intraday since ${irDate(S.irSince)}; use 1D before that`) : '')
+        + (S.todayOnly ? tr('؛ تاریخچه‌ی درون‌روزی از امروز ثبت می‌شود؛ روزهای قبل با تایم‌فریمِ روزانه', '; intraday history is recorded from today on; use 1D for earlier days')
+          : S.irSince ? tr(`؛ درون‌روزی از ${irDate(S.irSince)}؛ پیش از آن با تایم‌فریمِ روزانه`, `; intraday since ${irDate(S.irSince)}; use 1D before that`) : '')
       : S.src === 'hlx'
       ? tr('داده: Hyperliquid، بازارهای HIP-3 (trade.xyz)، ۲۴ساعته؛ بیرون از ساعتِ بورس قیمت از اوراکل', 'Data: Hyperliquid HIP-3 markets (trade.xyz), 24/7; oracle-priced outside exchange hours')
       : isG() ? tr('داده: Yahoo Finance (آتی‌ها و شاخص‌ها ممکن است چند دقیقه تأخیر داشته باشند)', 'Data: Yahoo Finance (futures and indices may be delayed)')
@@ -2359,11 +2359,11 @@
     for (const [id, m] of S.recs) {
       if (id === S.drawingId || T[m.n]?.transient) continue;
       const def = T[m.n], o = S.chart.getOverlayById(id), v = o?.points?.[0]?.value;
-      rows.push(`<div class="ch-tri${S.selected === id ? ' on' : ''}${m.h || !visOn(m) ? ' off' : ''}" data-id="${id}"><button type="button" class="ch-trn" onclick="SCCHART.pickObj('${id}')"><span class="ch-tric" style="color:${m.c || def.color || C.blue}">${def.ic}</span><span><b>${esc(nm(def))}</b><small dir="ltr">${def.pad ? '' : esc(fmt(v))}${m.x?.text ? ` · <span class="ch-utext" dir="auto">${esc(String(m.x.text).slice(0, 24))}</span>` : ''}</small></span></button>`
+      rows.push(`<div class="ch-tri${S.selected === id ? ' on' : ''}${m.h || !visOn(m) ? ' off' : ''}" data-id="${id}"><button type="button" class="ch-trn" onclick="SCCHART.pickObj('${id}')"><span class="ch-tric" style="color:${m.c || def.color || C.blue}">${def.ic}</span><span><b>${esc(nm(def))}</b><small dir="ltr">${def.pad ? '' : esc(fmt(v))}${m.x?.text ? `, <span class="ch-utext" dir="auto">${esc(String(m.x.text).slice(0, 24))}</span>` : ''}</small></span></button>`
         + `<button type="button" class="ch-trb" title="${m.h ? tr('نمایش', 'Show') : tr('پنهان', 'Hide')}" aria-label="${tr('پنهان/نمایش', 'Hide/show')}" onclick="SCCHART.objHide('${id}')">${m.h ? ICON.eyeOff : ICON.eye}</button>`
         + (ro ? '' : `<button type="button" class="ch-trb" title="${m.k ? tr('باز کردنِ قفل', 'Unlock') : tr('قفل', 'Lock')}" aria-label="${tr('قفل', 'Lock')}" onclick="SCCHART.objLock('${id}')">${m.k ? ICON.lock : ICON.unlock}</button><button type="button" class="ch-trb del" title="${tr('حذف', 'Remove')}" aria-label="${tr('حذف', 'Remove')}" onclick="SCCHART.objDel('${id}')">${ICON.trash}</button>`) + '</div>');
     }
-    t.innerHTML = `<div class="ch-flyh">${tr('شکل‌های ' + esc(S.coin), 'Object tree · ' + esc(S.coin))} <small>(${num(rows.length)})</small><button type="button" class="ch-x" aria-label="${tr('بستن', 'Close')}" onclick="SCCHART.tree()">${ICON.close}</button></div>`
+    t.innerHTML = `<div class="ch-flyh">${tr('شکل‌های ' + esc(S.coin), 'Object tree: ' + esc(S.coin))} <small>(${num(rows.length)})</small><button type="button" class="ch-x" aria-label="${tr('بستن', 'Close')}" onclick="SCCHART.tree()">${ICON.close}</button></div>`
       + (rows.length ? rows.reverse().join('') : `<div class="ch-pempty">${tr('هنوز شکلی رسم نشده.', 'No drawings yet.')}</div>`);
   }
 
@@ -3055,7 +3055,7 @@
     const TABS = [['in', tr('ورودی‌ها', 'Inputs')], ['st', tr('ظاهر', 'Style')]];
     function render() {
       bad.clear();
-      box.innerHTML = `<div class="ch-mcard ch-set chs" role="dialog" aria-label="${esc(tr('تنظیماتِ ', 'Settings · ') + title)}">`
+      box.innerHTML = `<div class="ch-mcard ch-set chs" role="dialog" aria-label="${esc(tr('تنظیماتِ ', 'Settings: ') + title)}">`
         + `<div class="chs-top"><b>${esc(title)}</b><button type="button" class="chs-x" id="chs-x" aria-label="${tr('بستن', 'Close')}">${ICON.close}</button></div>`
         + `<div class="chs-tabs" role="tablist">${TABS.map(([k, t]) => `<button type="button" role="tab" data-tab="${k}" class="${k === cur ? 'on' : ''}" aria-selected="${k === cur}">${t}</button>`).join('')}</div>`
         + `<div class="chs-body"><div class="chs-p" data-p="in"${cur === 'in' ? '' : ' hidden'}>${inPanel() || `<div class="chs-hint">${tr('این اندیکاتور ورودیِ دیگری ندارد.', 'No inputs.')}</div>`}</div><div class="chs-p" data-p="st"${cur === 'st' ? '' : ' hidden'}>${stPanel()}</div>`
@@ -3157,7 +3157,7 @@
       rows.push(`<label class="ch-row"><span>${esc(indLabel(name, i))}</span><input class="fi" dir="ltr" inputmode="${float ? 'decimal' : 'numeric'}" data-ip="${i}" value="${v ?? ''}" placeholder="${FIXED_N.has(name) ? d[i] : tr('خالی = بی این خط', 'empty = no line')}"></label>`);
     }
     const title = INDICATORS.find(x => x.id === name);
-    box.innerHTML = `<div class="ch-mcard ch-set" role="dialog" aria-label="${esc(tr('تنظیماتِ ', 'Settings · ') + name)}"><div class="ch-mh"><b>${esc(tr(title.t, title.en))}</b></div>
+    box.innerHTML = `<div class="ch-mcard ch-set" role="dialog" aria-label="${esc(tr('تنظیماتِ ', 'Settings: ') + name)}"><div class="ch-mh"><b>${esc(tr(title.t, title.en))}</b></div>
       <div class="ch-coords">${rows.join('')}</div><div class="ch-merr" id="ch-ierr" hidden></div>
       <div class="ch-mrow"><button type="button" class="btn btn-ghost ch-sdef" id="ch-idef">${tr('بازگشت به پیش‌فرض', 'Reset to default')}</button><button type="button" class="btn btn-ghost" id="ch-ino">${tr('انصراف', 'Cancel')}</button><button type="button" class="btn btn-primary" id="ch-iok">${tr('ثبت', 'Ok')}</button></div></div>`;
     box.hidden = false;
@@ -3214,8 +3214,8 @@
     const rows = (list.length ? '' : `<div class="ch-pempty">${tr('اندیکاتوری پیدا نشد', 'No indicators found')}</div>`)
       + list.map(x => { const ids = indsOf(x.id), n = ids.length, f = ids[0] || x.id, isOn = n > 0;
         return `<div class="ch-indr"><button type="button" class="ch-indi${isOn ? ' on' : ''}" onclick="SCCHART.ind('${x.id}')" aria-pressed="${isOn}"><i></i>${esc(tr(x.t, x.en))}<small dir="ltr">${x.id === 'RSI' ? esc(rsiSum(f)) : SPECS[x.id] ? esc(SPECS[x.id].label(specCfg(x.id, S.store?.prefs?.ip?.[f]))) : (indParams(x.id) || IND_DEF[x.id]).join(', ')}${n > 1 ? ` <b class="ch-indn">×${n}</b>` : ''}</small></button>`
-        + (ro || !isOn || !multiOk(x.id) || n >= IND_COPIES.length ? '' : `<button type="button" class="ch-indg ch-inda" data-inda="${x.id}" title="${esc(tr('افزودنِ یک نمونه‌ی دیگر', 'Add another copy'))}" aria-label="${esc(tr('افزودنِ یک نمونه‌ی دیگرِ ', 'Add another copy · ') + x.id)}" onclick="SCCHART.indAdd('${x.id}')">${ICON.plus}</button>`)
-        + (ro ? '' : `<button type="button" class="ch-indg" data-ind="${x.id}" title="${esc(tr('تنظیماتِ ', 'Settings · ') + x.id)}" aria-label="${esc(tr('تنظیماتِ ', 'Settings · ') + x.id)}" onclick="SCCHART.indSet('${f}')">${ICON.gear}</button>`) + '</div>'; }).join('');
+        + (ro || !isOn || !multiOk(x.id) || n >= IND_COPIES.length ? '' : `<button type="button" class="ch-indg ch-inda" data-inda="${x.id}" title="${esc(tr('افزودنِ یک نمونه‌ی دیگر', 'Add another copy'))}" aria-label="${esc(tr('افزودنِ یک نمونه‌ی دیگرِ ', 'Add another copy: ') + x.id)}" onclick="SCCHART.indAdd('${x.id}')">${ICON.plus}</button>`)
+        + (ro ? '' : `<button type="button" class="ch-indg" data-ind="${x.id}" title="${esc(tr('تنظیماتِ ', 'Settings: ') + x.id)}" aria-label="${esc(tr('تنظیماتِ ', 'Settings: ') + x.id)}" onclick="SCCHART.indSet('${f}')">${ICON.gear}</button>`) + '</div>'; }).join('');
     if (listOnly && $('ch-indlist')) { $('ch-indlist').innerHTML = rows; return; }
     box.innerHTML = `<input class="fi ch-inds" id="ch-inds" type="search" dir="auto" autocomplete="off" value="${esc(S.indQ || '')}" placeholder="${tr('جست‌وجوی اندیکاتور', 'Search indicators')}" aria-label="${tr('جست‌وجوی اندیکاتور', 'Search indicators')}" oninput="SCCHART.indFind(this.value)">`
       + `<button type="button" class="ch-cmpi" onclick="SCCHART.compare()">${ICON.cmp}<span>${tr('مقایسه با نمادِ دیگر…', 'Compare symbol…')}</span><small dir="ltr">${S.cmp.length}/${CMP_MAX}</small></button>`
@@ -3495,9 +3495,9 @@
     const g = cv.getContext('2d'); g.fillStyle = t.bg; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, pad);
     g.textBaseline = 'middle'; g.direction = 'ltr';
     g.fillStyle = t.txt; g.font = `700 ${Math.round(14 * k)}px ${MONO}`; g.textAlign = 'left';
-    g.fillText(`${S.coin}${quoteOf()} · ${tfOf(S.tf).l} · ${isY() ? 'Yahoo Finance' : S.src === 'hlx' ? 'Hyperliquid HIP-3' : S.src === 'ir' ? (S.via === 'tgju' || !S.via ? 'TGJU · Toman' : S.via + ' · Toman') : srcName()}`, Math.round(12 * k), pad / 2);
+    g.fillText(`${S.coin}${quoteOf()} | ${tfOf(S.tf).l} | ${isY() ? 'Yahoo Finance' : S.src === 'hlx' ? 'Hyperliquid HIP-3' : S.src === 'ir' ? (S.via === 'tgju' || !S.via ? 'TGJU (Toman)' : S.via + ' (Toman)') : srcName()}`, Math.round(12 * k), pad / 2);
     g.fillStyle = t.icon; g.font = `500 ${Math.round(11 * k)}px ${MONO}`; g.textAlign = 'right';
-    g.fillText(`${fmtDate(Date.now())} (Tehran) · SamadiCapital Journal`, cv.width - Math.round(12 * k), pad / 2);
+    g.fillText(`${fmtDate(Date.now())} (Tehran) | SamadiCapital Journal`, cv.width - Math.round(12 * k), pad / 2);
     const name = `${S.coin}_${tfOf(S.tf).l}_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.png`;
     const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
     S.lastShot = { w: cv.width, h: cv.height, size: blob?.size || 0, name };
@@ -3755,7 +3755,7 @@
     let src = cell.s;
     const close = () => { box.hidden = true; box.innerHTML = ''; box.onclick = box.onkeydown = null; };
     box.innerHTML = `<div class="ch-mcard chs ch-cmpm" role="dialog" aria-label="${esc(tr('نمادِ نمودارِ کناری', 'Symbol for this chart'))}" dir="${dirOf()}">`
-      + `<div class="chs-top"><b>${tr('نمادِ نمودارِ ', 'Symbol · chart ') + num(cell.k + 2)}</b><button type="button" class="chs-x" id="ch-cellpx" aria-label="${tr('بستن', 'Close')}">${ICON.close}</button></div>`
+      + `<div class="chs-top"><b>${tr('نمادِ نمودارِ ', 'Symbol for chart ') + num(cell.k + 2)}</b><button type="button" class="chs-x" id="ch-cellpx" aria-label="${tr('بستن', 'Close')}">${ICON.close}</button></div>`
       + `<div class="chs-body"><div class="ch-psrc ch-cmpsrc" role="group" aria-label="${tr('منبعِ داده', 'Data source')}">${SOURCES.map(x => `<button type="button" data-cellsrc="${x.id}">${esc(srcLabel(x))}</button>`).join('')}</div>`
       + `<input id="ch-cellq" class="fi" dir="ltr" autocomplete="off" autocapitalize="characters" aria-label="${tr('جست‌وجوی نماد', 'Symbol search')}">`
       + `<div class="ch-pchips ch-cmpl" id="ch-celll"></div></div></div>`;
@@ -3860,7 +3860,7 @@
     const a = r[i]?.a, b = r[CMPB[k]]?.a, p = isNum(a) && isNum(b) && b ? (a / b - 1) * 100 : null;
     const txt = isNum(a) ? fmtCmp(a) + (isNum(p) ? `  ${p >= 0 ? '+' : '−'}${Math.abs(p).toFixed(2)}%` : '')
       : it.err === 'nf' ? 'not found' : it.err ? 'unavailable' : it.raw ? '∅' : 'loading…';
-    return { name: it.c, calcParamsText: it.s !== S.src ? ' · ' + srcEn(it.s) : '', values: [{ title: '', value: { text: txt, color: it.col } }] };
+    return { name: it.c, calcParamsText: it.s !== S.src ? ' (' + srcEn(it.s) + ')' : '', values: [{ title: '', value: { text: txt, color: it.col } }] };
   }
   // نشانگرها همیشه CMP0..CMP2 به ترتیبِ S.cmp ساخته می‌شوند (حذفِ وسطی ⇒ همه از نو)
   function cmpApply() {
@@ -4061,7 +4061,7 @@
     rpPause(); if (R.pos) rpClose(true);
     rpClearMarks(); rpHideLine();
     const n = R.trades.length;
-    if (!silent && n) { const s = rpStats(R); showToast(tr(`بازپخش تمام شد: ${fa(n)} معامله · ${fa(Math.round(s.wr))}٪ برد · ${s.pnl >= 0 ? '+' : '−'}${Math.abs(s.pnl).toFixed(2)}$`, `Replay ended: ${n} trades · ${Math.round(s.wr)}% win · ${s.pnl >= 0 ? '+' : '−'}$${Math.abs(s.pnl).toFixed(2)}`)); }
+    if (!silent && n) { const s = rpStats(R); showToast(tr(`بازپخش تمام شد: ${fa(n)} معامله، ${fa(Math.round(s.wr))}٪ برد، ${s.pnl >= 0 ? '+' : '−'}${Math.abs(s.pnl).toFixed(2)}$`, `Replay ended: ${n} trades, ${Math.round(s.wr)}% win, ${s.pnl >= 0 ? '+' : '−'}$${Math.abs(s.pnl).toFixed(2)}`)); }
     S.rp = null; paintRP();
     if (R.all) S.data = R.all; S.rpPendT = null;
     paintTools();
@@ -4156,7 +4156,7 @@
   function rpPaintStats() {
     const el = $('ch-rp')?.querySelector('.ch-rpst'), R = S.rp; if (!el || !R || R.sel) return;
     const s = rpStats(R), live = R.pos ? rpPnl(R.pos, rpPrice()) : null, sgn = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(2)}$`;
-    el.innerHTML = `${live != null ? `<b class="${live >= 0 ? 'up' : 'down'}">${sgn(live)}</b> · ` : ''}${tr(`${fa(s.n)} معامله`, `${s.n} trades`)}${s.n ? ` · ${Math.round(s.wr)}% · <b class="${s.pnl >= 0 ? 'up' : 'down'}">${sgn(s.pnl)}</b>` : ''}`;
+    el.innerHTML = `${live != null ? `<b class="${live >= 0 ? 'up' : 'down'}">${sgn(live)}</b> | ` : ''}${tr(`${fa(s.n)} معامله`, `${s.n} trades`)}${s.n ? ` | ${Math.round(s.wr)}% | <b class="${s.pnl >= 0 ? 'up' : 'down'}">${sgn(s.pnl)}</b>` : ''}`;
   }
   function rpClick(ev) {
     const b = ev.target.closest('[data-rp]'); if (!b || b.disabled) return;
@@ -4217,7 +4217,7 @@
     if (a.condition === 'zone' && isNum(+a.tolerance)) { const d = k.v[0] * a.tolerance / 100; out.push(F.poly(rectPts(0, k.yAxis.convertToPixel(k.v[0] + d), k.W, k.yAxis.convertToPixel(k.v[0] - d)), hexA(col, 0.1))); }
     out.push(F.line(L, hexA(col, a.status === 'triggered' ? 0.55 : 1), 1, a.status === 'paused' ? 2 : 1), F.hit(L));
     const tf = a.candleTf ? (AL_TF.find(t => t[0] === a.candleTf) || [])[2] : '';
-    const txt = `${tr('هشدار', 'Alert')} ${a.condition === 'above' ? '▲' : a.condition === 'below' ? '▼' : '⇕'} ${fmt(k.v[0])}${tf ? ' · ' + tf : ''}${a.status === 'paused' ? ' · ' + tr('متوقف', 'paused') : ''}`;
+    const txt = `${tr('هشدار', 'Alert')} ${a.condition === 'above' ? '▲' : a.condition === 'below' ? '▼' : '⇕'} ${fmt(k.v[0])}${tf ? ' (' + tf + ')' : ''}${a.status === 'paused' ? ' (' + tr('متوقف', 'paused') + ')' : ''}`;
     out.push(label({ W: k.W, H: k.H }, k.W - 8, y, txt, col, { align: 'right', ev: true, bell: true, size: 12.5, weight: 700, pad: 6 }));   // v26.65: زنگوله و درشت‌تر
     return out;
   }
@@ -4262,11 +4262,11 @@
     const d = ex ? { cond: ex.condition, price: +ex.targetPrice, tol: +ex.tolerance || 0.5, tf: ex.candleTf || '', freq: ex.frequency || 'once', note: ex.note || '', ch: { telegram: ex.channels?.telegram !== false, push: ex.channels?.push !== false, inApp: ex.channels?.inApp !== false } }
       : { cond: isNum(last) && p0 < last ? 'below' : 'above', price: +(+p0).toFixed(prec()), tol: 0.5, tf: '', freq: 'once', note: '', ch: { telegram: true, push: true, inApp: true } };
     const seg = (key, vals, now) => `<div class="chs-seg" role="group" data-aseg="${key}">${vals.map(([v, t]) => `<button type="button" data-v="${v}" class="${v === now ? 'on' : ''}" aria-pressed="${v === now}">${t}</button>`).join('')}</div>`;
-    const dist = () => { const v = numIn($('ch-alp')?.value ?? d.price); if (!isNum(v) || !isNum(last) || !last) return ''; const p = (v - last) / last * 100; return tr(`قیمتِ فعلی ${fmt(last)} · ${Math.abs(p).toFixed(2)}٪ ${p >= 0 ? 'بالاتر' : 'پایین‌تر'}`, `Last ${fmt(last)} · ${Math.abs(p).toFixed(2)}% ${p >= 0 ? 'above' : 'below'}`); };
+    const dist = () => { const v = numIn($('ch-alp')?.value ?? d.price); if (!isNum(v) || !isNum(last) || !last) return ''; const p = (v - last) / last * 100; return tr(`قیمتِ فعلی ${fmt(last)}، ${Math.abs(p).toFixed(2)}٪ ${p >= 0 ? 'بالاتر' : 'پایین‌تر'}`, `Last ${fmt(last)}, ${Math.abs(p).toFixed(2)}% ${p >= 0 ? 'above' : 'below'}`); };
     const render = () => {
       const ent = S.alerts?.entitled !== false;
       box.innerHTML = `<div class="ch-mcard ch-set chs ch-almod" role="dialog" aria-label="${esc(tr('هشدارِ قیمت', 'Price alert'))}">`
-        + `<div class="chs-top"><b>${ex ? tr('ویرایشِ هشدار', 'Edit alert') : tr('هشدارِ تازه', 'Create alert')} · <span dir="ltr">${esc(S.coin)}</span></b><button type="button" class="chs-x" id="chs-x" aria-label="${tr('بستن', 'Close')}">${ICON.close}</button></div>`
+        + `<div class="chs-top"><b>${ex ? tr('ویرایشِ هشدار', 'Edit alert') : tr('هشدارِ تازه', 'Create alert')}: <span dir="ltr">${esc(S.coin)}</span></b><button type="button" class="chs-x" id="chs-x" aria-label="${tr('بستن', 'Close')}">${ICON.close}</button></div>`
         + `<div class="chs-body"><div class="chs-p">`
         + (ent ? '' : `<div class="ch-alnote">${tr('برای هشدارِ قیمت، اشتراکِ «هشدارِ هوشمندِ قیمت» لازم است.', 'Price alerts need an active alert subscription.')} <button type="button" class="btn btn-ghost" id="ch-algo">${tr('رفتن به صفحه‌ی هشدارها', 'Open the alerts page')}</button></div>`)
         + `<div class="chs-r"><span class="chs-l">${tr('شرط', 'Condition')}</span>${seg('cond', [['above', '▲ ' + alCond('above')], ['below', '▼ ' + alCond('below')], ['zone', '⇕ ' + alCond('zone')]], d.cond)}</div>`
