@@ -3497,7 +3497,7 @@
     g.fillStyle = t.txt; g.font = `700 ${Math.round(14 * k)}px ${MONO}`; g.textAlign = 'left';
     g.fillText(`${S.coin}${quoteOf()} | ${tfOf(S.tf).l} | ${isY() ? 'Yahoo Finance' : S.src === 'hlx' ? 'Hyperliquid HIP-3' : S.src === 'ir' ? (S.via === 'tgju' || !S.via ? 'TGJU (Toman)' : S.via + ' (Toman)') : srcName()}`, Math.round(12 * k), pad / 2);
     g.fillStyle = t.icon; g.font = `500 ${Math.round(11 * k)}px ${MONO}`; g.textAlign = 'right';
-    g.fillText(`${fmtDate(Date.now())} (Tehran) | SamadiCapital Journal`, cv.width - Math.round(12 * k), pad / 2);
+    g.fillText(`${fmtDate(Date.now())} (Tehran) | AfaTrade`, cv.width - Math.round(12 * k), pad / 2);
     const name = `${S.coin}_${tfOf(S.tf).l}_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.png`;
     const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
     S.lastShot = { w: cv.width, h: cv.height, size: blob?.size || 0, name };
