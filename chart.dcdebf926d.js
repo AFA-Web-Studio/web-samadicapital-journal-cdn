@@ -3333,7 +3333,7 @@
     if (/^[A-Z0-9]{1,15}$/.test(last.coin || '')) S.coin = last.coin;
     if (TFS.some(t => t.id === last.tf)) S.tf = last.tf;
     S.mag = [0, 1, 2].includes(pf.mag) ? pf.mag : 1; S.magLast = [1, 2].includes(pf.magLast) ? pf.magLast : 1;
-    S.stay = !!pf.stay; S.lockAll = !!pf.lock; S.lang = pf.lang === 'en' ? 'en' : 'fa'; S.hidden = !!pf.hid; S.theme = pf.theme === 'light' ? 'light' : 'dark';
+    S.stay = !!pf.stay; S.lockAll = !!pf.lock; S.lang = pf.lang === 'en' ? 'en' : 'fa'; S.hidden = !!pf.hid; S.theme = pf.theme === 'light' || pf.theme === 'dark' ? pf.theme : (document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');   // v26.75: پیش‌فرض = تمِ اپ
     S.ct = CT.includes(pf.ct) ? pf.ct : 'candle'; S.ys = pf.ys === 'log' || pf.ys === 'pct' ? pf.ys : null;
     S.cs = pf.cs && typeof pf.cs === 'object' ? JSON.parse(JSON.stringify(pf.cs)) : {};
     S.tz = tzOk(pf.tz) ? pf.tz : 'Asia/Tehran'; dtf = mkDtf(S.tz); clockFmt = null;
