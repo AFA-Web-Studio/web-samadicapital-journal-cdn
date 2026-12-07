@@ -412,7 +412,7 @@
     st.me.invoice = null;
     if (sub) st.me.subscription = sub;
     overlay(`<div class="bl-done"><div class="ic">✓</div><h3>پرداخت تأیید شد</h3>
-      <p>پلن <b>${esc(sub?.planName || '')}</b> تا <b>${faDate(sub?.endsAt)}</b> فعال است.<br>ممنون که همراه SamadiCapital هستی.</p>
+      <p>پلن <b>${esc(sub?.planName || '')}</b> تا <b>${faDate(sub?.endsAt)}</b> فعال است.<br>ممنون که همراه آفاترید هستی.</p>
       <button class="btn btn-primary" style="max-width:320px;margin:18px auto 0" onclick="BILLING.close()">بازگشت به ژورنال</button></div>`);
     refresh();
   }
