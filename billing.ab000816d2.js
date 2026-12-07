@@ -738,7 +738,7 @@
       const s = String(v || '').trim().toLowerCase(), el = document.getElementById('ab-reflink'); if (!el) return;
       if (!s) { el.textContent = ''; return; }
       if (!/^[a-z0-9][a-z0-9_.-]{0,39}$/.test(s)) { el.textContent = 'فقط حروف انگلیسی کوچک، عدد، خط تیره و نقطه.'; return; }
-      const link = 'https://journal.samadicapital.com/?ref=' + s;
+      const link = 'https://afatrade.app/?ref=' + s;
       el.innerHTML = `<code>${link}</code> <button class="bl-copy" onclick="BILLING.copy('${link}','لینک کپی شد')">کپی</button>`;
     },
     memSearch: q => { st.memQ = q; const b = document.getElementById('ab-body'); const pos = document.activeElement?.selectionStart; if (b) b.innerHTML = abMembers(); const i = b?.querySelector('.ab-search'); if (i) { i.focus(); try { i.setSelectionRange(pos, pos); } catch (_) {} } },
