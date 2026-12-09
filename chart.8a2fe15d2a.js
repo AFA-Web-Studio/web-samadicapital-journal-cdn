@@ -1414,7 +1414,7 @@
 
   // ── ظاهر: تمِ تیره (رنگ‌های خودِ اپ) و روشن (همان رنگ‌های TradingView) ──
   const THEME = {
-    dark: { bg: '#08181b', txt: '#869793', ax: '#b8c9c5', line: '#23464d', grid: 'rgba(255,255,255,.035)', up: UP, down: DOWN, tip: '#afbbb8', cross: 'rgba(75,200,173,.45)', crossBg: '#345860', crossTxt: '#E7EBEA', icon: '#869793', iconOn: '#E7EBEA', iconBg: 'rgba(255,255,255,.12)' },
+    dark: { bg: '#08181b', txt: '#869793', ax: '#d4e1de', line: '#23464d', grid: 'rgba(255,255,255,.035)', up: UP, down: DOWN, tip: '#afbbb8', cross: 'rgba(75,200,173,.45)', crossBg: '#345860', crossTxt: '#E7EBEA', icon: '#869793', iconOn: '#E7EBEA', iconBg: 'rgba(255,255,255,.12)' },
     light: { bg: '#FFFFFF', txt: '#131722', ax: '#131722', line: '#E0E3EB', grid: '#F0F3FA', up: '#089981', down: '#F23645', tip: '#131722', cross: '#9598A1', crossBg: '#131722', crossTxt: '#FFFFFF', icon: '#787B86', iconOn: '#131722', iconBg: 'rgba(19,23,34,.08)' }
   };
   const TH = () => THEME[S.theme] || THEME.dark;
@@ -1424,11 +1424,11 @@
     // ⚙ و ✕ کنارِ نامِ هر اندیکاتور (مثلِ TradingView): تنظیمات و حذف
     const ic = (id, icon, ml) => ({ id, position: 'middle', marginLeft: ml, marginTop: 0, marginRight: 0, marginBottom: 0, paddingLeft: 3, paddingTop: 1, paddingRight: 3, paddingBottom: 1,
       size: 12, color: t.icon, activeColor: t.iconOn, backgroundColor: 'rgba(0,0,0,0)', activeBackgroundColor: t.iconBg, fontFamily: ICON_FONT, icon });
-    const tick = { color: t.ax || t.txt, size: 12, family: MONO, weight: 500 };   // v26.65: اعدادِ محور واضح‌تر
+    const tick = { color: t.ax || t.txt, size: 13, family: MONO, weight: 600 };   // v26.65: اعدادِ محور واضح‌تر؛ v26.85: درشت‌تر و پررنگ‌تر، صفرِ توخالی (tools/fonts/hollow_zero.py)
     const cs = S.cs || {}, up = /^#[0-9A-Fa-f]{6}$/.test(cs.up || '') ? cs.up : t.up, down = /^#[0-9A-Fa-f]{6}$/.test(cs.down || '') ? cs.down : t.down;
     const ctype = { hollow: 'candle_up_stroke', bars: 'ohlc', line: 'area', area: 'area' }[S.ct] || 'candle_solid';
     const fill = S.ct === 'line' ? ['rgba(41,98,255,0)', 'rgba(41,98,255,0)'] : ['rgba(41,98,255,0.01)', 'rgba(41,98,255,0.24)'];
-    const crossText = { backgroundColor: t.crossBg, borderColor: t.crossBg, family: MONO, size: 12, weight: 600, color: t.crossTxt };
+    const crossText = { backgroundColor: t.crossBg, borderColor: t.crossBg, family: MONO, size: 13, weight: 600, color: t.crossTxt };
     return {
       grid: { show: cs.grid !== false, horizontal: { color: t.grid }, vertical: { color: t.grid } },
       candle: {
@@ -1436,7 +1436,7 @@
         bar: { upColor: up, downColor: down, noChangeColor: t.txt, upBorderColor: up, downBorderColor: down, noChangeBorderColor: t.txt, upWickColor: up, downWickColor: down, noChangeWickColor: t.txt },
         area: { lineSize: 2, lineColor: '#2962FF', smooth: false, value: 'close', backgroundColor: [{ offset: 0, color: fill[0] }, { offset: 1, color: fill[1] }], point: { show: false } },
         priceMark: { show: true, high: { show: cs.hl !== false, color: t.ax || t.txt, textFamily: MONO, textSize: 11.5 }, low: { show: cs.hl !== false, color: t.ax || t.txt, textFamily: MONO, textSize: 11.5 },
-          last: { show: cs.last !== false, upColor: up, downColor: down, text: { family: MONO, size: 12.5, weight: 700 } } },
+          last: { show: cs.last !== false, upColor: up, downColor: down, text: { family: MONO, size: 13, weight: 700 } } },
         tooltip: { showRule: cs.legend === false ? 'none' : rule, showType: 'standard', text: { color: t.tip, size: 11, family: MONO, marginLeft: 6, marginRight: 6 } }
       },
       indicator: { tooltip: { showRule: cs.legend === false ? 'none' : rule, text: { color: t.tip, size: 11, family: MONO }, icons: readOnly() ? [] : [ic('set', '⚙', 8), ic('del', '✕', 2)] } },
@@ -4811,7 +4811,10 @@
     _hitPoint: id => {
       const f = S.lastFigs.get(id) || [], cen = c => ({ x: c.reduce((s, p) => s + p.x, 0) / c.length, y: c.reduce((s, p) => s + p.y, 0) / c.length });
       const line = f.find(g => g.type === 'scHit' && !g.attrs.area && g.attrs.coordinates.length >= 2);
-      if (line) { const [a, b] = line.attrs.coordinates; return { x: a.x + (b.x - a.x) * 0.37, y: a.y + (b.y - a.y) * 0.37 }; }
+      // v26.85: جایی از خط که روی دسته‌ی نقطه‌ها نیفتد (در خطِ امتداددار، ۳۷٪ِ طولِ خط گاهی درست روی نقطه‌ی اول می‌افتاد و تست به‌جای کلِ شکل دسته را می‌کشید)
+      if (line) { const [a, b] = line.attrs.coordinates, hs = (S.lastHandles.get(id) || []).map(g => g.attrs).filter(h => h && isNum(h.x) && isNum(h.y));
+        const at = t => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }), far = p => hs.every(h => Math.hypot(p.x - h.x, p.y - h.y) > 18);
+        return [0.37, 0.5, 0.63, 0.25, 0.75, 0.15, 0.85].map(at).find(far) || at(0.37); }
       const area = f.find(g => g.type === 'scHit' && g.attrs.area); if (area) return cen(area.attrs.coordinates);
       const t = f.find(g => g.type === 'scTxt' && !g.ignoreEvent); if (t) { const b = textBox(t.attrs); return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; }
       const e = f.find(g => g.type === 'scEll'); if (e) return { x: e.attrs.x + e.attrs.rx * (e.attrs.area ? 0.5 : 1), y: e.attrs.y };   // مرکزِ دایره دسته‌ی خودش است
