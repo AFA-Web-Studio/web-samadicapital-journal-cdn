@@ -223,7 +223,7 @@
     if (me.invoice?.status === 'pending') return card('⏳', `صورت‌حساب باز: ${usdt(me.invoice.amount)}`, 'واریز که برسد خودکار تأیید می‌شود.', 'ادامه‌ی پرداخت', 'BILLING.openInvoice()');
     if (s.active && s.trial) return card('🎁', `دوره‌ی رایگان، ${faNum(s.daysLeft)} روز مانده`, `پلن «${esc(s.planName)}» تا ${faDate(s.endsAt)}`, 'انتخاب پلن', 'BILLING.openPlans()');
     if (s.active) return card('💎', `پلن ${esc(s.planName)}، ${faNum(s.daysLeft)} روز مانده`, `فعال تا ${faDate(s.endsAt)}`, 'تمدید یا ارتقا', 'BILLING.openPlans()', s.daysLeft <= 3 ? 'warn' : '');
-    return card('⛔', 'اشتراک ژورنال فعال نیست', 'تریدهایت محفوظ است و می‌بینی‌شان؛ برای ثبت ترید تازه اشتراک را فعال کن.', 'انتخاب پلن', 'BILLING.openPlans()', 'warn');
+    return card('⛔', 'اشتراک آفاترید فعال نیست', 'تریدهایت محفوظ است و می‌بینی‌شان؛ برای ثبت ترید تازه اشتراک را فعال کن.', 'انتخاب پلن', 'BILLING.openPlans()', 'warn');
   }
   const card = (ic, title, sub, cta, fn, cls = '') =>
     `<div class="bill-card ${cls}"><span class="ic">${ic}</span><div class="tx"><b>${title}</b><span>${sub}</span></div><button class="btn btn-primary" onclick="${fn}">${cta}</button></div>`;
@@ -292,7 +292,7 @@
       <tbody>${featureRows(cat).map(([label, fn]) => `<tr><td>${label}</td>${cat.map(p => { const v = fn(p); return `<td class="${p.id === st.plan ? 'sel ' : ''}${v ? 'yes' : 'no'}">${v === true ? '✓' : v || '-'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
     const price = sel?.prices[st.term];
     overlay(`
-      <div class="bl-top"><h2>اشتراک ژورنال</h2><button class="bl-x" onclick="BILLING.close()" aria-label="بستن">✕</button></div>
+      <div class="bl-top"><h2>اشتراک آفاترید</h2><button class="bl-x" onclick="BILLING.close()" aria-label="بستن">✕</button></div>
       ${status}
       <div class="bl-terms" role="tablist">${terms.map(t => `<button type="button" class="${t === st.term ? 'on' : ''}" onclick="BILLING.term(${t})">${TERM_FA[t]}${best(t) >= 1 ? `<small>−${pct(best(t))}</small>` : ''}</button>`).join('')}</div>
       <div class="bl-plans">${cat.map(planBtn).join('')}</div>
@@ -538,7 +538,7 @@
     const a = st.admin, s = a.stats;
     const tabs = [['overview', 'خلاصه'], ['members', 'مشترکین'], ['payments', 'پرداخت‌ها', s.review + s.unmatched], ['funnel', 'قیف و منبع'], ['plans', 'پلن‌ها و قیمت'], ['settings', 'تنظیمات پرداخت']];
     el.innerHTML = `<div class="card">
-      <div class="card-title">💳 اشتراک ژورنال (غیر CIP)</div>
+      <div class="card-title">💳 اشتراک آفاترید (غیر CIP)</div>
       <div class="ab-tabs">${tabs.map(([k, l, n]) => `<button class="${st.tab === k ? 'on' : ''}" onclick="BILLING.adminTab('${k}')">${l}${n ? `<em>${faNum(n)}</em>` : ''}</button>`).join('')}</div>
       <div id="ab-body">${({ overview: abOverview, members: abMembers, payments: abPayments, funnel: abFunnel, plans: abPlans, settings: abSettings })[st.tab]()}</div></div>`;
   }

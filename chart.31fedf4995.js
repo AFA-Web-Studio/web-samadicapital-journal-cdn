@@ -1148,6 +1148,56 @@
     for (const v of [k.open, k.high, k.low, k.close]) { const d = Math.abs(yOf(v) - y); if (d < bd) { bd = d; best = v; } }
     if (m === 2 || bd <= S.magTol) pt.value = best;
   }
+  // v26.93: آهنربا خط‌چینِ افقی و برچسبِ قیمت را هم به همان سقف/کف/باز/بسته می‌چسباند (مثلِ TradingView)، نه فقط نقطه‌ی شکل را.
+  // همان قاعده‌ی magnetize: ضعیف = فقط نزدیکِ قیمتِ کندل (S.magTol پیکسل)، قوی = همیشه نزدیک‌ترین.
+  function magSnapY(ch, i, y) {
+    const m = magMode(); if (!m || !ch || !isNum(i) || !isNum(y)) return null;
+    const k = ch.getDataList()[i]; if (!k) return null;
+    let best = null, bd = Infinity;
+    for (const v of [k.open, k.high, k.low, k.close]) {
+      const py = ch.convertToPixel({ dataIndex: i, value: v }, { paneId: 'candle_pane' })?.y;
+      if (!isNum(py)) continue;
+      const d = Math.abs(py - y); if (d < bd) { bd = d; best = py; }
+    }
+    return best != null && (m === 2 || bd <= S.magTol) ? best : null;
+  }
+  // جای خالیِ آینده (راستِ آخرین کندل) کندلی ندارد ⇒ نمی‌چسبد. executeAction رویدادِ تازه نمی‌سازد، پس حلقه نمی‌شود.
+  function magCross(ch, d) {
+    if (!d || d.paneId !== 'candle_pane' || !isNum(d.x) || !isNum(d.y) || !isNum(d.dataIndex) || d.realDataIndex !== d.dataIndex) return;
+    const y = magSnapY(ch, d.dataIndex, d.y);
+    if (y == null || Math.abs(y - d.y) < 0.5) return;
+    ch.executeAction('onCrosshairChange', { x: d.x, y, paneId: 'candle_pane' });
+  }
+  // v26.93: نشانگرِ موس مثلِ TradingView — روی شکل = دست، روی نقطه‌ی شکل = جابه‌جایی، هنگامِ کشیدن = چنگ، جای خالی = «+».
+  // کتابخانه فقط هنگامِ عوض شدنِ شکل خبر می‌دهد (نه بدنه ⇄ نقطه)، پس وضعیتِ هاورِ خودش را بعد از هر حرکت می‌خوانیم.
+  function curPick(ch) {
+    if (!ch || S.touch || readOnly()) return 'crosshair';
+    let os, ts; try { os = ch._chartStore?.getOverlayStore?.(); ts = ch._chartStore?.getTooltipStore?.(); } catch (_) { return null; }
+    if (!os?.getHoverInstanceInfo) return null;
+    if (ts?.getActiveIcon?.()) return null;   // آیکونِ راهنمای اندیکاتور: خودِ کتابخانه دست می‌گذارد
+    if (S.drawingId || (S.tool && S.tool !== 'cursor' && S.tool !== 'eraser')) return 'crosshair';
+    const mine = info => info?.instance && S.recs.has(info.instance.id) ? S.recs.get(info.instance.id) : null;
+    const pr = os.getPressedInstanceInfo?.(), pm = mine(pr);
+    if (pm && S.tool !== 'eraser' && !lockOf(pm)) return 'grabbing';
+    const hv = os.getHoverInstanceInfo(), hm = mine(hv);
+    if (!hm) return 'crosshair';
+    if (S.tool === 'eraser') return 'pointer';
+    return String(hv.figureKey || '').includes('point_') && !lockOf(hm) ? 'move' : 'pointer';
+  }
+  function curApply() {
+    const ch = S.chart, c = curPick(ch); if (!c) return;
+    const el = ch.getDom('candle_pane', 'main');
+    if (el && el.style.cursor !== c) el.style.cursor = c;
+  }
+  function curHook(root) {
+    if (!root || root._scCur) return;
+    root._scCur = 1;
+    const later = () => setTimeout(curApply, 0);
+    root.addEventListener('mousemove', curApply);
+    root.addEventListener('mousedown', later);
+    root.addEventListener('mouseup', later);
+    root.addEventListener('mouseleave', later);
+  }
 
   // ── شمارشِ معکوسِ بسته شدنِ کندل (v26.49، مثلِ TradingView) ──
   const cdOn = () => !!S.chart && S.cs?.cd !== false && S.cs?.last !== false;
@@ -3385,6 +3435,8 @@
     S.chart.subscribeAction('onZoom', saveZoomSoon);
     S.chart.subscribeAction('onVisibleRangeChange', cmpRescale);
     S.chart.subscribeAction('onCrosshairChange', d => laySync(S.chart, d));
+    S.chart.subscribeAction('onCrosshairChange', d => magCross(S.chart, d));   // v26.93
+    curHook($('ch-canvas'));                                                     // v26.93
     { // سبک و منطقه‌ی زمانیِ نمودارِ اصلی ⇒ نمودارهای کناری هم (تم، تنظیمات، منطقه‌ی زمانی)
       const ss = S.chart.setStyles.bind(S.chart), stz = S.chart.setTimezone.bind(S.chart);
       S.chart.setStyles = st => { ss(st); for (const c of S.cells) { try { c.chart?.setStyles(cellStyles()); } catch (_) {} } };
